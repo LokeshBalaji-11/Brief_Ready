@@ -1,1 +1,0 @@
-import os; from pydantic_settings import BaseSettings; class Settings(BaseSettings): anthropic_api_key: str = os.getenv(\"ANTHROPIC_API_KEY\", \"\"); llm_model: str = os.getenv(\"LLM_MODEL\", \"claude-sonnet-5-5\"); rate_limit_per_minute: int = 20; settings = Settings()

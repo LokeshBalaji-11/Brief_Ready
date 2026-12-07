@@ -1,0 +1,11 @@
+﻿- Stack: React + TypeScript strict + Vite, Tailwind, lucide-react, react-i18next (or equivalent). Persistence ONLY in localStorage (try/catch) plus a "Clear all local data" button.
+- API types are generated from backend/openapi.json (openapi-typescript). Never hand-write response types. If an endpoint is missing, say so and stop.
+- NO mocked or hardcoded data in the app. If the backend is down, show a clear error.
+- The frontend NEVER computes money, scores or hashes of server objects. It displays what the API returns. (Only snapshot SHA-256 uses Web Crypto.)
+- Highlighting uses utf16_start/utf16_end from the API.
+- All UI strings come from locales/{en,hi,te}.json. No hardcoded visible strings.
+- Meaning is never carried by colour alone. Keyboard accessible, visible focus, aria labels, responsive to 375px. Every async action has loading, empty and error states and shows the backend error code.
+- Design: calm, professional, one accent colour. No gimmicks, no lorem ipsum.
+- Do ONLY the task given. Run eslint, tsc, vitest and paste REAL output.
+- Commits: Conventional Commits, small, no trailers.
+- Report: files changed / commands + output / verified in browser vs only in tests / not done / risks.
