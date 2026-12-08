@@ -228,6 +228,31 @@
       "emptyTitle": "No negotiation drafts yet",
       "emptyBody": "Select items or paste a client message, choose tone and language, and click Draft replies."
     },
+    "versions": {
+      "title": "Versions & Snapshots",
+      "subtitle": "Create immutable SHA-256 snapshots and compare against updated messages.",
+      "createSnapshot": "Create snapshot",
+      "snapshotCreated": "Immutable snapshot saved.",
+      "timelineTitle": "Snapshot timeline",
+      "emptyTimelineTitle": "No snapshots saved yet",
+      "emptyTimelineBody": "Run an analysis and click Create snapshot to record an immutable baseline.",
+      "verifiedBadge": "SHA-256 verified",
+      "tamperBadge": "Checksum mismatch",
+      "tamperWarning": "Warning: one or more snapshots failed SHA-256 verification and may have been modified in local storage.",
+      "updatedMessageLabel": "Updated client message",
+      "updatedMessagePlaceholder": "Paste an updated client message to re-analyze and diff against the selected snapshot...",
+      "reanalyzeAndDiff": "Re-analyze & Compare",
+      "compareWithCurrent": "Compare with current",
+      "comparing": "Comparing",
+      "wordDiffTitle": "Word diff",
+      "briefChangesTitle": "Brief changes",
+      "itemChangesTitle": "Item changes",
+      "driftFlagsTitle": "Scope drift flags",
+      "addedLabel": "Added",
+      "removedLabel": "Removed",
+      "changedLabel": "Changed",
+      "noChanges": "No differences detected."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
