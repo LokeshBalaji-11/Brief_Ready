@@ -1,0 +1,128 @@
+{
+  "app": {
+    "name": "BriefReady",
+    "tagline": "Calm evidence desk for messy client briefs",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "landing": "Overview",
+    "workspace": "Workspace",
+    "trust": "Trust",
+    "privacy": "Privacy",
+    "clientForm": "Client Form"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "toggleAria": "Toggle color theme"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "te": "తెలుగు",
+    "selectAria": "Select language"
+  },
+  "states": {
+    "confirmed": "Confirmed",
+    "unclear": "Unclear",
+    "missing": "Missing"
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copySuccess": "Copied to clipboard",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "loading": "Loading",
+    "elapsed": "{{seconds}}s elapsed",
+    "clearData": "Clear all local data",
+    "clearDataConfirmTitle": "Clear all local data?",
+    "clearDataConfirmBody": "This removes your saved language, theme, and local workspace preferences from this browser.",
+    "clearDataSuccess": "All local browser data has been cleared.",
+    "notBuiltYetTitle": "Not built yet",
+    "notBuiltYetBody": "The {{tab}} view is planned for a later milestone and is currently disabled.",
+    "openWorkspace": "Open Workspace"
+  },
+  "errors": {
+    "defaultTitle": "Something went wrong",
+    "defaultBody": "The request could not be completed. Check your connection or try again.",
+    "codeLabel": "Error code",
+    "networkError": "Network error: unable to reach the API server.",
+    "unknownError": "An unexpected error occurred."
+  },
+  "empty": {
+    "defaultTitle": "Nothing here yet",
+    "defaultBody": "Add source text or run an analysis to populate this view.",
+    "workspaceTitle": "No analysis loaded",
+    "workspaceBody": "This tab is ready for real API results once analysis features are connected."
+  },
+  "landing": {
+    "badge": "Evidence Desk",
+    "headline": "Turn messy client messages into verifiable project briefs.",
+    "subheadline": "Every requirement, risk, and open question stays anchored to the client's exact words—never guessed, never fabricated.",
+    "ctaWorkspace": "Open Workspace",
+    "ctaTrust": "View Trust Report",
+    "illustrationLabel": "Example (illustration)",
+    "illustrationTitle": "Illustrative preview — not live API output",
+    "illustrationInputLabel": "Client message",
+    "illustrationInputSample": "Need a booking portal by next month. Should work on phones too, maybe Stripe?",
+    "illustrationOutputLabel": "Structured items",
+    "illustrationItem1": "Booking portal web app",
+    "illustrationItem2": "Target timeline: next month",
+    "illustrationItem3": "Payment gateway: Stripe"
+  },
+  "workspace": {
+    "sidebar": {
+      "navigationAria": "Workspace sections",
+      "toggleAria": "Toggle workspace navigation"
+    },
+    "groups": {
+      "analyze": "Analyze",
+      "reality": "Reality",
+      "reply": "Reply",
+      "changes": "Changes",
+      "client": "Client"
+    },
+    "tabs": {
+      "items": "Items",
+      "brief": "Brief",
+      "questions": "Questions",
+      "feasibility": "Feasibility",
+      "risk": "Risk",
+      "negotiation": "Negotiation",
+      "versions": "Versions",
+      "scope": "Scope",
+      "changeOrder": "Change Order",
+      "intake": "Intake"
+    },
+    "panes": {
+      "originalTextTitle": "Original Text",
+      "originalTextPlaceholder": "Client message or brief text will appear here for line-by-line evidence highlighting.",
+      "emptyOriginalText": "No source text loaded yet. Evidence spans will highlight here when an analysis is active.",
+      "resizeHandleAria": "Resize original text and analysis panes"
+    }
+  },
+  "routes": {
+    "trust": {
+      "title": "Trust & Verification",
+      "subtitle": "Transparent evidence guarantees and system health.",
+      "description": "This page will display live verification metrics and trust report details from the backend API."
+    },
+    "privacy": {
+      "title": "Privacy & Local Storage",
+      "subtitle": "Your browser holds only minimal preferences.",
+      "description": "BriefReady stores only UI preferences (language and theme) in localStorage. You can clear all local data at any time.",
+      "localStorageTitle": "Local browser storage",
+      "localStorageBody": "Clearing local data resets your theme and language to defaults and clears any locally cached workspace state."
+    },
+    "clientForm": {
+      "title": "Client Intake Form",
+      "subtitle": "Structured intake for incoming client requests.",
+      "description": "This route is scaffolded and ready for the client intake workflow."
+    }
+  }
+}
