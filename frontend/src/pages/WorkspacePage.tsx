@@ -34,6 +34,7 @@ import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
 import { FeasibilityTab } from '@/components/workspace/FeasibilityTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
+import { NegotiationTab } from '@/components/workspace/NegotiationTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
 import {
   extractPrivacyPayload,
@@ -140,6 +141,7 @@ export function WorkspacePage() {
     setAnalysisSuccess,
     setAnalysisError,
     setFeasibilityResult,
+    setNegotiateResult,
     updateBriefField,
     resetBriefField,
     updateQuestion,
@@ -598,6 +600,15 @@ export function WorkspacePage() {
                         result={state.feasibilityResult}
                         onResult={setFeasibilityResult}
                         onHighlightQuote={(key, quote) => selectSpans(key, [quote])}
+                      />
+                    ) : activeTab === 'negotiation' ? (
+                      <NegotiationTab
+                        analysis={state.analysis}
+                        items={extractedItems}
+                        editedBrief={state.editedBrief}
+                        privacyMode={state.privacyMode}
+                        result={state.negotiateResult}
+                        onResult={setNegotiateResult}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
