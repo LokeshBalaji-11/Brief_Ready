@@ -177,7 +177,7 @@ export function LandingPage() {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-50px' }}
-                    transition={{ duration: 0.4, delay: idx * 0.15 }}
+                    transition={{ duration: 0.32, delay: idx * 0.08 }}
                     className="relative rounded-xl border border-border bg-surface p-6 shadow-card space-y-4"
                   >
                     <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-soft text-accent">
@@ -207,20 +207,35 @@ export function LandingPage() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featuresList.map((feature, idx) => {
                 const Icon = feature.icon;
+                const animateCard = idx < 8;
+                const cardClass =
+                  'rounded-xl border border-border bg-surface p-6 shadow-card hover:border-accent/40 transition-colors space-y-3';
+                const inner = (
+                  <>
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-subtle text-accent">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-body font-semibold text-ink-primary">{feature.title}</h3>
+                    <p className="text-body-sm text-ink-secondary leading-relaxed">{feature.desc}</p>
+                  </>
+                );
+                if (!animateCard) {
+                  return (
+                    <div key={idx} className={cardClass}>
+                      {inner}
+                    </div>
+                  );
+                }
                 return (
                   <m.div
                     key={idx}
                     initial={{ opacity: 0, y: 15 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-30px' }}
-                    transition={{ duration: 0.3, delay: (idx % 3) * 0.1 }}
-                    className="rounded-xl border border-border bg-surface p-6 shadow-card hover:border-accent/40 transition-colors space-y-3"
+                    transition={{ duration: 0.28, delay: (idx % 3) * 0.08 }}
+                    className={cardClass}
                   >
-                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-subtle text-accent">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="text-body font-semibold text-ink-primary">{feature.title}</h3>
-                    <p className="text-body-sm text-ink-secondary leading-relaxed">{feature.desc}</p>
+                    {inner}
                   </m.div>
                 );
               })}
