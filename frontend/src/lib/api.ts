@@ -169,6 +169,51 @@ export type ChangeOrderRequest = paths['/api/change-order']['post']['requestBody
 export type ChangeOrderResponse = paths['/api/change-order']['post']['responses']['200']['content']['application/json'];
 export type IntakeFormRequest = paths['/api/intake/form']['post']['requestBody']['content']['application/json'];
 export type IntakeFormResponse = paths['/api/intake/form']['post']['responses']['200']['content']['application/json'];
+export type ExportRequest = paths['/api/export/markdown']['post']['requestBody']['content']['application/json'];
+
+async function apiExport(
+  path: string,
+  payload: ExportRequest,
+  accept: string,
+  mode: 'text' | 'blob',
+): Promise<string | Blob> {
+  const url = `${getBaseUrl()}${path}`;
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: `${accept}, application/problem+json, application/json`,
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    throw new ApiError({
+      code: 'NETWORK_ERROR',
+      status: 0,
+      title: 'Network error',
+      detail: err instanceof Error ? err.message : 'Failed to reach API server',
+      raw: err,
+    });
+  }
+
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type') ?? '';
+    const isJson =
+      contentType.includes('application/json') || contentType.includes('application/problem+json');
+    let body: unknown = null;
+    try {
+      body = isJson ? await response.json() : await response.text();
+    } catch {
+      body = null;
+    }
+    throw parseRfc7807Error(body, response.status, response.statusText || 'Request failed');
+  }
+
+  return mode === 'blob' ? response.blob() : response.text();
+}
 
 export const api = {
   health: () => apiRequest<HealthResponse>('/api/health', { method: 'GET' }),
@@ -208,4 +253,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  exportMarkdown: (payload: ExportRequest) =>
+    apiExport('/api/export/markdown', payload, 'text/markdown', 'text') as Promise<string>,
+  exportPdf: (payload: ExportRequest) =>
+    apiExport('/api/export/pdf', payload, 'application/pdf', 'blob') as Promise<Blob>,
 };

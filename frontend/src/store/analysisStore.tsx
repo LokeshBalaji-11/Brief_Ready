@@ -3,6 +3,7 @@ import type { AnalyzeResponse, ApiError, PrivacyMode } from '@/lib/api';
 import type { QuoteSpan } from '@/lib/highlight';
 
 export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
+export const SESSION_STORAGE_KEY = 'briefready.session';
 
 export function getSavedPrivacyMode(): PrivacyMode {
   try {
@@ -24,10 +25,70 @@ export function savePrivacyMode(mode: PrivacyMode): void {
   }
 }
 
+export function extractOriginalBrief(analysis: AnalyzeResponse | null): Record<string, string> {
+  if (!analysis || typeof analysis !== 'object') return {};
+  const raw = (analysis as Record<string, unknown>).brief;
+  if (!raw || typeof raw !== 'object') return {};
+
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'string') {
+      out[k] = v;
+    } else if (v != null) {
+      out[k] = String(v);
+    }
+  }
+  return out;
+}
+
+interface PersistedSession {
+  sourceText: string;
+  analysis: AnalyzeResponse | null;
+  editedBrief: Record<string, string>;
+}
+
+function loadSavedSession(): PersistedSession {
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return { sourceText: '', analysis: null, editedBrief: {} };
+    const parsed = JSON.parse(raw) as Partial<PersistedSession>;
+    const sourceText = typeof parsed.sourceText === 'string' ? parsed.sourceText : '';
+    const analysis =
+      parsed.analysis && typeof parsed.analysis === 'object' ? parsed.analysis : null;
+    const editedBrief: Record<string, string> = {};
+    if (parsed.editedBrief && typeof parsed.editedBrief === 'object') {
+      for (const [k, v] of Object.entries(parsed.editedBrief)) {
+        if (typeof v === 'string') editedBrief[k] = v;
+      }
+    }
+    return { sourceText, analysis, editedBrief };
+  } catch {
+    return { sourceText: '', analysis: null, editedBrief: {} };
+  }
+}
+
+function saveSession(session: PersistedSession): void {
+  try {
+    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore localStorage access errors (e.g. QuotaExceededError / SecurityError)
+  }
+}
+
+function clearSavedSession(): void {
+  try {
+    window.localStorage.removeItem(SESSION_STORAGE_KEY);
+    window.localStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
+  } catch {
+    // Ignore localStorage access errors
+  }
+}
+
 export interface AnalysisState {
   sourceText: string;
   privacyMode: PrivacyMode;
   analysis: AnalyzeResponse | null;
+  editedBrief: Record<string, string>;
   isLoading: boolean;
   error: ApiError | null;
   selectedItemId: string | null;
@@ -40,16 +101,25 @@ type AnalysisAction =
   | { type: 'START_ANALYSIS' }
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
+  | { type: 'UPDATE_BRIEF_FIELD'; payload: { key: string; value: string } }
+  | { type: 'RESET_BRIEF_FIELD'; payload: string }
   | { type: 'SELECT_ITEM'; payload: string | null }
   | { type: 'SELECT_SPANS'; payload: { key: string | null; spans: QuoteSpan[] } }
   | { type: 'CLEAR_RESULT' }
   | { type: 'RESET' };
 
 function createInitialState(): AnalysisState {
+  const session = loadSavedSession();
+  const fallbackBrief =
+    Object.keys(session.editedBrief).length > 0
+      ? session.editedBrief
+      : extractOriginalBrief(session.analysis);
+
   return {
-    sourceText: '',
+    sourceText: session.sourceText,
     privacyMode: getSavedPrivacyMode(),
-    analysis: null,
+    analysis: session.analysis,
+    editedBrief: fallbackBrief,
     isLoading: false,
     error: null,
     selectedItemId: null,
@@ -59,24 +129,60 @@ function createInitialState(): AnalysisState {
 
 function analysisReducer(state: AnalysisState, action: AnalysisAction): AnalysisState {
   switch (action.type) {
-    case 'SET_SOURCE_TEXT':
+    case 'SET_SOURCE_TEXT': {
+      saveSession({
+        sourceText: action.payload,
+        analysis: state.analysis,
+        editedBrief: state.editedBrief,
+      });
       return { ...state, sourceText: action.payload };
+    }
     case 'SET_PRIVACY_MODE':
       savePrivacyMode(action.payload);
       return { ...state, privacyMode: action.payload };
     case 'START_ANALYSIS':
       return { ...state, isLoading: true, error: null };
-    case 'ANALYSIS_SUCCESS':
+    case 'ANALYSIS_SUCCESS': {
+      const brief = extractOriginalBrief(action.payload);
+      saveSession({
+        sourceText: state.sourceText,
+        analysis: action.payload,
+        editedBrief: brief,
+      });
       return {
         ...state,
         isLoading: false,
         error: null,
         analysis: action.payload,
+        editedBrief: brief,
         selectedItemId: null,
         activeSpans: [],
       };
+    }
     case 'ANALYSIS_ERROR':
       return { ...state, isLoading: false, error: action.payload };
+    case 'UPDATE_BRIEF_FIELD': {
+      const nextBrief = { ...state.editedBrief, [action.payload.key]: action.payload.value };
+      saveSession({
+        sourceText: state.sourceText,
+        analysis: state.analysis,
+        editedBrief: nextBrief,
+      });
+      return { ...state, editedBrief: nextBrief };
+    }
+    case 'RESET_BRIEF_FIELD': {
+      const original = extractOriginalBrief(state.analysis);
+      const nextBrief = { ...state.editedBrief };
+      if (action.payload in original) {
+        nextBrief[action.payload] = original[action.payload];
+      }
+      saveSession({
+        sourceText: state.sourceText,
+        analysis: state.analysis,
+        editedBrief: nextBrief,
+      });
+      return { ...state, editedBrief: nextBrief };
+    }
     case 'SELECT_ITEM':
       return { ...state, selectedItemId: action.payload };
     case 'SELECT_SPANS':
@@ -85,20 +191,28 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         selectedItemId: action.payload.key,
         activeSpans: action.payload.spans,
       };
-    case 'CLEAR_RESULT':
+    case 'CLEAR_RESULT': {
+      saveSession({
+        sourceText: state.sourceText,
+        analysis: null,
+        editedBrief: {},
+      });
       return {
         ...state,
         analysis: null,
+        editedBrief: {},
         error: null,
         selectedItemId: null,
         activeSpans: [],
       };
+    }
     case 'RESET':
-      savePrivacyMode('off');
+      clearSavedSession();
       return {
         sourceText: '',
         privacyMode: 'off',
         analysis: null,
+        editedBrief: {},
         isLoading: false,
         error: null,
         selectedItemId: null,
@@ -116,6 +230,8 @@ interface AnalysisContextValue {
   startAnalysis: () => void;
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
   setAnalysisError: (error: ApiError) => void;
+  updateBriefField: (key: string, value: string) => void;
+  resetBriefField: (key: string) => void;
   selectItem: (id: string | null) => void;
   selectSpans: (key: string | null, spans: QuoteSpan[]) => void;
   clearResult: () => void;
@@ -135,6 +251,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       startAnalysis: () => dispatch({ type: 'START_ANALYSIS' }),
       setAnalysisSuccess: (analysis) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: analysis }),
       setAnalysisError: (error) => dispatch({ type: 'ANALYSIS_ERROR', payload: error }),
+      updateBriefField: (key, value) =>
+        dispatch({ type: 'UPDATE_BRIEF_FIELD', payload: { key, value } }),
+      resetBriefField: (key) => dispatch({ type: 'RESET_BRIEF_FIELD', payload: key }),
       selectItem: (id) => dispatch({ type: 'SELECT_ITEM', payload: id }),
       selectSpans: (key, spans) =>
         dispatch({ type: 'SELECT_SPANS', payload: { key, spans } }),
