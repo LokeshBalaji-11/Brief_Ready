@@ -11,10 +11,10 @@ All Hindi (`hi`) and Telugu (`te`) strings in `frontend/src/locales/hi.json` and
   - `language.*` (`label`, `selectAria`)
   - `states.*` (`confirmed`, `unclear`, `missing`)
   - `common.*` (`copy`, `copied`, `copySuccess`, `close`, `cancel`, `confirm`, `retry`, `loading`, `elapsed`, `clearData`, `clearDataConfirmTitle`, `clearDataConfirmBody`, `clearDataSuccess`, `notBuiltYetTitle`, `notBuiltYetBody`, `openWorkspace`)
-  - `errors.*` (`defaultTitle`, `defaultBody`, `codeLabel`, `networkError`, `unknownError`)
+  - `errors.*` (`defaultTitle`, `defaultBody`, `codeLabel`, `networkError`, `unknownError`, `privacyModeNoAi.*`)
   - `empty.*` (`defaultTitle`, `defaultBody`, `workspaceTitle`, `workspaceBody`)
   - `landing.*` (`badge`, `headline`, `subheadline`, `ctaWorkspace`, `ctaTrust`, `illustrationLabel`, `illustrationTitle`, `illustrationInputLabel`, `illustrationInputSample`, `illustrationOutputLabel`, `illustrationItem1`, `illustrationItem2`, `illustrationItem3`)
-  - `workspace.sidebar.*`, `workspace.groups.*`, `workspace.tabs.*`, `workspace.panes.*`
+  - `workspace.sidebar.*`, `workspace.groups.*`, `workspace.tabs.*`, `workspace.panes.*`, `workspace.actions.*`, `workspace.privacy.*`
   - `routes.trust.*`, `routes.privacy.*`, `routes.clientForm.*`
 - `frontend/src/locales/te.json` — all keys under the same namespaces listed above.
 

@@ -52,7 +52,11 @@
     "defaultBody": "The request could not be completed. Check your connection or try again.",
     "codeLabel": "Error code",
     "networkError": "Network error: unable to reach the API server.",
-    "unknownError": "An unexpected error occurred."
+    "unknownError": "An unexpected error occurred.",
+    "privacyModeNoAi": {
+      "title": "Blocked by No-AI mode",
+      "detail": "This action requires an AI model, which is disabled in No-AI mode. Switch the privacy mode above to Off or Mask personal details before AI to run it."
+    }
   },
   "empty": {
     "defaultTitle": "Nothing here yet",
@@ -104,6 +108,36 @@
       "originalTextPlaceholder": "Client message or brief text will appear here for line-by-line evidence highlighting.",
       "emptyOriginalText": "No source text loaded yet. Evidence spans will highlight here when an analysis is active.",
       "resizeHandleAria": "Resize original text and analysis panes"
+    },
+    "actions": {
+      "analyze": "Analyze",
+      "analyzing": "Analyzing"
+    },
+    "privacy": {
+      "label": "Privacy mode",
+      "modes": {
+        "off": {
+          "label": "Off",
+          "description": "Sends your text directly to the AI model without masking."
+        },
+        "redact": {
+          "label": "Mask personal details before AI",
+          "description": "Best-effort masking of personal details (emails, phones, URLs, UPI IDs) before sending to AI."
+        },
+        "no_ai": {
+          "label": "No-AI mode (deterministic checks only)",
+          "description": "Runs deterministic checks only; no text is sent to any AI model."
+        }
+      },
+      "summary": {
+        "title": "Privacy report",
+        "modeLabel": "Mode",
+        "aiUsedYes": "AI used: yes",
+        "aiUsedNo": "AI used: no",
+        "redactionsLabel": "Redactions",
+        "noRedactions": "None"
+      },
+      "noAiDisabledNotice": "Disabled in No-AI mode"
     }
   },
   "routes": {
