@@ -355,6 +355,35 @@
       "copyEmail": "Copy email draft",
       "emailCopied": "Email draft copied to clipboard."
     },
+    "inputSources": {
+      "label": "Input source",
+      "modes": {
+        "text": "Paste text",
+        "file": "Upload file",
+        "thread": "Thread"
+      },
+      "dropzoneTitle": "Drop a PDF, DOCX, or TXT file here, or click to browse",
+      "dropzoneHint": "Maximum file size: 5 MB. Text is extracted locally on the server for your review before analysis.",
+      "browseFile": "Choose file",
+      "extracting": "Extracting text...",
+      "extractedPreviewLabel": "Extracted text preview (editable before analyzing)",
+      "fileTooLargeError": "File size exceeds the 5 MB limit.",
+      "unsupportedTypeError": "Unsupported file type. Allowed: PDF, DOCX, TXT.",
+      "scannedPdfHint": "Scanned or image-only PDFs are not supported (no OCR available). Please paste the text or upload a text-based PDF/DOCX/TXT.",
+      "threadExportLabel": "Paste WhatsApp or Slack export",
+      "threadExportPlaceholder": "[10:15] Client: We need a booking portal...\n[10:16] PM: Confirmed.",
+      "parseThread": "Parse thread",
+      "parsingThread": "Parsing...",
+      "addMessageTitle": "Add message",
+      "speakerLabel": "Speaker",
+      "speakerPlaceholder": "Client",
+      "messageTextLabel": "Message text",
+      "messageTextPlaceholder": "Type message content...",
+      "addMessageButton": "Add message",
+      "removeMessage": "Remove message",
+      "messagesCount": "{{count}} messages",
+      "noMessagesYet": "Add messages with a speaker or paste an export above."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {

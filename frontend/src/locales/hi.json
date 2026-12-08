@@ -355,6 +355,35 @@
       "copyEmail": "ईमेल ड्राफ़्ट कॉपी करें",
       "emailCopied": "ईमेल ड्राफ़्ट क्लिपबोर्ड पर कॉपी हो गया।"
     },
+    "inputSources": {
+      "label": "इनपुट स्रोत",
+      "modes": {
+        "text": "पाठ पेस्ट करें",
+        "file": "फ़ाइल अपलोड करें",
+        "thread": "थ्रेड"
+      },
+      "dropzoneTitle": "यहाँ PDF, DOCX, या TXT फ़ाइल ड्रॉप करें, या चुनने के लिए क्लिक करें",
+      "dropzoneHint": "अधिकतम फ़ाइल आकार: 5 MB। विश्लेषण से पहले समीक्षा के लिए पाठ निकाला जाता है।",
+      "browseFile": "फ़ाइल चुनें",
+      "extracting": "पाठ निकाला जा रहा है...",
+      "extractedPreviewLabel": "निकाला गया पाठ पूर्वावलोकन (विश्लेषण से पहले संपादन योग्य)",
+      "fileTooLargeError": "फ़ाइल का आकार 5 MB की सीमा से अधिक है।",
+      "unsupportedTypeError": "असमर्थित फ़ाइल प्रकार। अनुमत: PDF, DOCX, TXT।",
+      "scannedPdfHint": "स्कैन किए गए या केवल-छवि वाले PDF समर्थित नहीं हैं (OCR उपलब्ध नहीं है)। कृपया पाठ पेस्ट करें या टेक्स्ट-आधारित PDF/DOCX/TXT अपलोड करें।",
+      "threadExportLabel": "WhatsApp या Slack एक्सपोर्ट पेस्ट करें",
+      "threadExportPlaceholder": "[10:15] Client: हमें एक बुकिंग पोर्टल चाहिए...\n[10:16] PM: ठीक है।",
+      "parseThread": "थ्रेड पार्स करें",
+      "parsingThread": "पार्स हो रहा है...",
+      "addMessageTitle": "संदेश जोड़ें",
+      "speakerLabel": "वक्ता",
+      "speakerPlaceholder": "क्लाइंट",
+      "messageTextLabel": "संदेश पाठ",
+      "messageTextPlaceholder": "संदेश लिखें...",
+      "addMessageButton": "संदेश जोड़ें",
+      "removeMessage": "संदेश हटाएँ",
+      "messagesCount": "{{count}} संदेश",
+      "noMessagesYet": "वक्ता के साथ संदेश जोड़ें या ऊपर एक्सपोर्ट पेस्ट करें।"
+    },
     "privacy": {
       "label": "गोपनीयता मोड",
       "modes": {
