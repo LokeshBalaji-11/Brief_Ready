@@ -170,6 +170,18 @@
         "deliverables": "డెలివరబుల్స్"
       }
     },
+    "questions": {
+      "title": "తదుపరి ప్రశ్నలు",
+      "draftBanner": "డ్రాఫ్ట్ మాత్రమే. ఏమీ పంపబడలేదు.",
+      "copyAll": "అన్నీ కాపీ చేయండి",
+      "linkedItemLabel": "సంబంధిత అంశం",
+      "questionLabel": "ప్రశ్న {{index}}",
+      "priorityHigh": "P{{priority}} · అధికం",
+      "priorityMedium": "P{{priority}} · మధ్యస్థం",
+      "priorityLow": "P{{priority}} · సాధారణం",
+      "emptyTitle": "ప్రశ్నలు ఏవీ రూపొందించబడలేదు",
+      "emptyBody": "అస్పష్టమైన లేదా లోపించిన అంశాలపై తదుపరి ప్రశ్నలను డ్రాఫ్ట్ చేయడానికి విశ్లేషణను అమలు చేయండి."
+    },
     "privacy": {
       "label": "గోప్యతా మోడ్",
       "modes": {

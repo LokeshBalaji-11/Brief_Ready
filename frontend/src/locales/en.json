@@ -170,6 +170,18 @@
         "deliverables": "Deliverables"
       }
     },
+    "questions": {
+      "title": "Follow-up Questions",
+      "draftBanner": "Draft only. Nothing is sent.",
+      "copyAll": "Copy all",
+      "linkedItemLabel": "Related item",
+      "questionLabel": "Question {{index}}",
+      "priorityHigh": "P{{priority}} · High",
+      "priorityMedium": "P{{priority}} · Medium",
+      "priorityLow": "P{{priority}} · Standard",
+      "emptyTitle": "No questions generated",
+      "emptyBody": "Run an analysis on unclear or missing items to draft follow-up questions."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {

@@ -170,6 +170,18 @@
         "deliverables": "डिलिवरेबल्स"
       }
     },
+    "questions": {
+      "title": "अनुवर्ती प्रश्न",
+      "draftBanner": "केवल ड्राफ़्ट। कुछ भी भेजा नहीं गया है।",
+      "copyAll": "सभी कॉपी करें",
+      "linkedItemLabel": "संबंधित आइटम",
+      "questionLabel": "प्रश्न {{index}}",
+      "priorityHigh": "P{{priority}} · उच्च",
+      "priorityMedium": "P{{priority}} · मध्यम",
+      "priorityLow": "P{{priority}} · सामान्य",
+      "emptyTitle": "कोई प्रश्न तैयार नहीं हुआ",
+      "emptyBody": "अस्पष्ट या अनुपलब्ध आइटम के लिए अनुवर्ती प्रश्न ड्राफ़्ट करने हेतु विश्लेषण चलाएं।"
+    },
     "privacy": {
       "label": "गोपनीयता मोड",
       "modes": {
