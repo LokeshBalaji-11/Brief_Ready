@@ -8,7 +8,10 @@ import type {
   PrivacyMode,
   RiskResponse,
   ScopeClassifyResponse,
+  ThreadMessage,
 } from '@/lib/api';
+
+export type InputSourceMode = 'text' | 'file' | 'thread';
 import type { QuoteSpan } from '@/lib/highlight';
 
 export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
@@ -190,6 +193,8 @@ function clearSavedSession(): void {
 
 export interface AnalysisState {
   sourceText: string;
+  inputMode: InputSourceMode;
+  threadMessages: ThreadMessage[];
   privacyMode: PrivacyMode;
   analysis: AnalyzeResponse | null;
   feasibilityResult: FeasibilityResponse | null;
@@ -210,6 +215,8 @@ export interface AnalysisState {
 
 type AnalysisAction =
   | { type: 'SET_SOURCE_TEXT'; payload: string }
+  | { type: 'SET_INPUT_MODE'; payload: InputSourceMode }
+  | { type: 'SET_THREAD_MESSAGES'; payload: ThreadMessage[] }
   | { type: 'SET_PRIVACY_MODE'; payload: PrivacyMode }
   | { type: 'START_ANALYSIS' }
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
@@ -242,6 +249,8 @@ function createInitialState(): AnalysisState {
 
   return {
     sourceText: session.sourceText,
+    inputMode: 'text',
+    threadMessages: [],
     privacyMode: getSavedPrivacyMode(),
     analysis: session.analysis,
     feasibilityResult: null,
@@ -272,6 +281,10 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       });
       return { ...state, sourceText: action.payload };
     }
+    case 'SET_INPUT_MODE':
+      return { ...state, inputMode: action.payload };
+    case 'SET_THREAD_MESSAGES':
+      return { ...state, threadMessages: action.payload };
     case 'SET_PRIVACY_MODE':
       savePrivacyMode(action.payload);
       return { ...state, privacyMode: action.payload };
@@ -420,6 +433,8 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       clearSavedSession();
       return {
         sourceText: '',
+        inputMode: 'text',
+        threadMessages: [],
         privacyMode: 'off',
         analysis: null,
         feasibilityResult: null,
@@ -445,6 +460,8 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
 interface AnalysisContextValue {
   state: AnalysisState;
   setSourceText: (text: string) => void;
+  setInputMode: (mode: InputSourceMode) => void;
+  setThreadMessages: (messages: ThreadMessage[]) => void;
   setPrivacyMode: (mode: PrivacyMode) => void;
   startAnalysis: () => void;
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
@@ -477,6 +494,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       setSourceText: (text) => dispatch({ type: 'SET_SOURCE_TEXT', payload: text }),
+      setInputMode: (mode) => dispatch({ type: 'SET_INPUT_MODE', payload: mode }),
+      setThreadMessages: (messages) =>
+        dispatch({ type: 'SET_THREAD_MESSAGES', payload: messages }),
       setPrivacyMode: (mode) => dispatch({ type: 'SET_PRIVACY_MODE', payload: mode }),
       startAnalysis: () => dispatch({ type: 'START_ANALYSIS' }),
       setAnalysisSuccess: (analysis) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: analysis }),

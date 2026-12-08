@@ -175,7 +175,16 @@ export type BaselineRequest = paths['/api/baseline/lock']['post']['requestBody']
 export type BaselineResponse = paths['/api/baseline/lock']['post']['responses']['200']['content']['application/json'];
 export type BaselineVerifyRequest = paths['/api/baseline/verify']['post']['requestBody']['content']['application/json'];
 export type BaselineVerifyResponse = paths['/api/baseline/verify']['post']['responses']['200']['content']['application/json'];
+export type IngestFileResponse = paths['/api/ingest/file']['post']['responses']['200']['content']['application/json'];
+export type ThreadParseRequest = paths['/api/thread/parse']['post']['requestBody']['content']['application/json'];
+export type ThreadParseResponse = paths['/api/thread/parse']['post']['responses']['200']['content']['application/json'];
 export type ExportRequest = paths['/api/export/markdown']['post']['requestBody']['content']['application/json'];
+
+export interface ThreadMessage {
+  id: string;
+  speaker: string;
+  text: string;
+}
 
 async function apiExport(
   path: string,
@@ -318,6 +327,47 @@ export const api = {
     }),
   verifyBaseline: (payload: BaselineVerifyRequest) =>
     apiRequest<BaselineVerifyResponse>('/api/baseline/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  ingestFile: async (file: File): Promise<IngestFileResponse> => {
+    const url = `${getBaseUrl()}/api/ingest/file`;
+    const formData = new FormData();
+    formData.append('file', file);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        body: formData,
+      });
+    } catch (err) {
+      throw new ApiError({
+        code: 'NETWORK_ERROR',
+        status: 0,
+        title: 'Network Error',
+        detail: err instanceof Error ? err.message : 'Unable to reach the server.',
+      });
+    }
+
+    const contentType = response.headers.get('content-type') ?? '';
+    const isJson =
+      contentType.includes('application/json') ||
+      contentType.includes('application/problem+json');
+    let body: unknown = null;
+    try {
+      body = isJson ? await response.json() : await response.text();
+    } catch {
+      body = null;
+    }
+
+    if (!response.ok) {
+      throw parseRfc7807Error(body, response.status, response.statusText || 'Request failed');
+    }
+
+    return body as IngestFileResponse;
+  },
+  threadParse: (payload: ThreadParseRequest) =>
+    apiRequest<ThreadParseResponse>('/api/thread/parse', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

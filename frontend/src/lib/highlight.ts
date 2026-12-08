@@ -37,6 +37,7 @@ export interface QuoteSpan {
   text: string;
   utf16_start: number;
   utf16_end: number;
+  message_id?: string;
 }
 
 export interface ExtractedItem {
@@ -88,6 +89,9 @@ export function extractAnalysisItems(analysis: AnalyzeResponse | null): Extracte
           text: typeof q.text === 'string' ? q.text : '',
           utf16_start: q.utf16_start,
           utf16_end: q.utf16_end,
+          ...(typeof q.message_id === 'string' && q.message_id.trim()
+            ? { message_id: q.message_id }
+            : {}),
         };
       }
     }
