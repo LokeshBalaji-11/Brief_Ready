@@ -14,7 +14,7 @@ All Hindi (`hi`) and Telugu (`te`) strings in `frontend/src/locales/hi.json` and
   - `errors.*` (`defaultTitle`, `defaultBody`, `codeLabel`, `networkError`, `unknownError`, `privacyModeNoAi.*`)
   - `empty.*` (`defaultTitle`, `defaultBody`, `workspaceTitle`, `workspaceBody`)
   - `landing.*` (`badge`, `headline`, `subheadline`, `ctaWorkspace`, `ctaTrust`, `illustrationLabel`, `illustrationTitle`, `illustrationInputLabel`, `illustrationInputSample`, `illustrationOutputLabel`, `illustrationItem1`, `illustrationItem2`, `illustrationItem3`)
-  - `workspace.sidebar.*`, `workspace.groups.*`, `workspace.tabs.*`, `workspace.panes.*`, `workspace.actions.*`, `workspace.privacy.*`, `workspace.items.*`, `workspace.verification.*`
+  - `workspace.sidebar.*`, `workspace.groups.*`, `workspace.tabs.*`, `workspace.panes.*`, `workspace.actions.*`, `workspace.privacy.*`, `workspace.items.*`, `workspace.verification.*`, `workspace.lexicon.*`, `workspace.contradictions.*`
   - `routes.trust.*`, `routes.privacy.*`, `routes.clientForm.*`
 - `frontend/src/locales/te.json` — all keys under the same namespaces listed above.
 

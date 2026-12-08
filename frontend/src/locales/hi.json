@@ -93,6 +93,8 @@
     },
     "tabs": {
       "items": "आइटम",
+      "vagueTerms": "अस्पष्ट शब्द",
+      "contradictions": "विरोधाभास",
       "brief": "ब्रीफ",
       "questions": "प्रश्न",
       "feasibility": "व्यवहार्यता",
@@ -129,6 +131,19 @@
       "title": "सत्यापन",
       "validatedLabel": "सत्यापित आइटम",
       "droppedLabel": "हटाए गए उद्धरण"
+    },
+    "lexicon": {
+      "tag": "अस्पष्ट",
+      "categoryLabel": "श्रेणी",
+      "emptyTitle": "कोई अस्पष्ट शब्द नहीं मिला",
+      "emptyBody": "इस पाठ में कोई अस्पष्ट या अनिर्दिष्ट शब्द नहीं मिला।"
+    },
+    "contradictions": {
+      "title": "विरोधाभास",
+      "quote1Label": "पहला कथन",
+      "quote2Label": "विरोधी कथन",
+      "emptyTitle": "कोई विरोधाभास नहीं मिला",
+      "emptyBody": "इस पाठ में कोई परस्पर विरोधी आँकड़े या कथन नहीं मिले।"
     },
     "privacy": {
       "label": "गोपनीयता मोड",

@@ -93,6 +93,8 @@
     },
     "tabs": {
       "items": "Items",
+      "vagueTerms": "Vague terms",
+      "contradictions": "Contradictions",
       "brief": "Brief",
       "questions": "Questions",
       "feasibility": "Feasibility",
@@ -129,6 +131,19 @@
       "title": "Verification",
       "validatedLabel": "Validated items",
       "droppedLabel": "Dropped quotes"
+    },
+    "lexicon": {
+      "tag": "vague",
+      "categoryLabel": "Category",
+      "emptyTitle": "No vague terms detected",
+      "emptyBody": "No ambiguous or open-ended lexicon terms were found in this text."
+    },
+    "contradictions": {
+      "title": "Contradictions",
+      "quote1Label": "First statement",
+      "quote2Label": "Conflicting statement",
+      "emptyTitle": "No contradictions detected",
+      "emptyBody": "No conflicting figures or statements were detected in this text."
     },
     "privacy": {
       "label": "Privacy mode",
