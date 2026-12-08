@@ -253,6 +253,35 @@
       "changedLabel": "Changed",
       "noChanges": "No differences detected."
     },
+    "risk": {
+      "title": "Request Risk Assessment",
+      "subtitle": "Deterministic multi-dimension risk scoring from verified items and signals.",
+      "personNote": "This scores the request, not the person.",
+      "run": "Run risk check",
+      "running": "Scoring",
+      "overallTitle": "Overall request risk",
+      "levels": {
+        "low": "Low risk",
+        "moderate": "Moderate risk",
+        "elevated": "Elevated risk",
+        "high": "High risk"
+      },
+      "dimensionsTitle": "Risk dimensions",
+      "notEnoughData": "Not enough data",
+      "evidenceLabel": "Highlight evidence",
+      "formulaLabel": "Formula",
+      "disclaimerLabel": "Disclaimer",
+      "emptyTitle": "No risk assessment run yet",
+      "emptyBody": "Analyze a brief first, then click Run risk check to evaluate request clarity and constraints.",
+      "dimensionNames": {
+        "vagueness": "Vagueness",
+        "budget_realism": "Budget realism",
+        "deadline_pressure": "Deadline pressure",
+        "ownership_gaps": "Ownership gaps",
+        "change_prone_wording": "Change-prone wording",
+        "contradictions": "Contradictions"
+      }
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
