@@ -41,6 +41,7 @@ import {
   PrivacySummary,
 } from '@/components/workspace/PrivacySummary';
 import { QuestionsTab } from '@/components/workspace/QuestionsTab';
+import { RiskTab } from '@/components/workspace/RiskTab';
 import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { VersionsTab } from '@/components/workspace/VersionsTab';
@@ -104,7 +105,7 @@ const NAV_GROUPS: NavGroup[] = [
     groupKey: 'reality',
     items: [
       { id: 'feasibility', labelKey: 'workspace.tabs.feasibility', icon: Gauge, requiresAi: true },
-      { id: 'risk', labelKey: 'workspace.tabs.risk', icon: AlertTriangle, requiresAi: true },
+      { id: 'risk', labelKey: 'workspace.tabs.risk', icon: AlertTriangle, requiresAi: false },
     ],
   },
   {
@@ -143,6 +144,7 @@ export function WorkspacePage() {
     setAnalysisError,
     setFeasibilityResult,
     setNegotiateResult,
+    setRiskResult,
     updateBriefField,
     resetBriefField,
     updateQuestion,
@@ -600,6 +602,14 @@ export function WorkspacePage() {
                         privacyMode={state.privacyMode}
                         result={state.feasibilityResult}
                         onResult={setFeasibilityResult}
+                        onHighlightQuote={(key, quote) => selectSpans(key, [quote])}
+                      />
+                    ) : activeTab === 'risk' ? (
+                      <RiskTab
+                        analysis={state.analysis}
+                        feasibilityResult={state.feasibilityResult}
+                        result={state.riskResult}
+                        onResult={setRiskResult}
                         onHighlightQuote={(key, quote) => selectSpans(key, [quote])}
                       />
                     ) : activeTab === 'negotiation' ? (
