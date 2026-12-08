@@ -6,11 +6,27 @@ import type {
   NegotiateResponse,
   PrivacyMode,
   RiskResponse,
+  ScopeClassifyResponse,
 } from '@/lib/api';
 import type { QuoteSpan } from '@/lib/highlight';
 
 export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
 export const SESSION_STORAGE_KEY = 'briefready.session';
+export const BASELINE_STORAGE_KEY = 'briefready.baseline';
+export const SCOPE_DECISIONS_STORAGE_KEY = 'briefready.scopeDecisions';
+
+export interface LockedBaseline {
+  hash: string;
+  lockedAt: string;
+  items: Record<string, unknown>[];
+  canonicalData: Record<string, unknown>[];
+}
+
+export interface ChangeOrderDraftItem {
+  id: string;
+  description: string;
+  hours: number;
+}
 
 export function getSavedPrivacyMode(): PrivacyMode {
   try {
@@ -89,11 +105,49 @@ function saveSession(session: PersistedSession): void {
   }
 }
 
+function loadSavedBaseline(): LockedBaseline | null {
+  try {
+    const raw = window.localStorage.getItem(BASELINE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LockedBaseline>;
+    if (
+      parsed &&
+      typeof parsed.hash === 'string' &&
+      typeof parsed.lockedAt === 'string' &&
+      Array.isArray(parsed.items)
+    ) {
+      return {
+        hash: parsed.hash,
+        lockedAt: parsed.lockedAt,
+        items: parsed.items,
+        canonicalData: Array.isArray(parsed.canonicalData) ? parsed.canonicalData : [],
+      };
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+  return null;
+}
+
+function saveBaseline(baseline: LockedBaseline | null): void {
+  try {
+    if (!baseline) {
+      window.localStorage.removeItem(BASELINE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(BASELINE_STORAGE_KEY, JSON.stringify(baseline));
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+}
+
 function clearSavedSession(): void {
   try {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
     window.localStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
     window.localStorage.removeItem('briefready.snapshots');
+    window.localStorage.removeItem(BASELINE_STORAGE_KEY);
+    window.localStorage.removeItem(SCOPE_DECISIONS_STORAGE_KEY);
   } catch {
     // Ignore localStorage access errors
   }
@@ -106,6 +160,9 @@ export interface AnalysisState {
   feasibilityResult: FeasibilityResponse | null;
   negotiateResult: NegotiateResponse | null;
   riskResult: RiskResponse | null;
+  lockedBaseline: LockedBaseline | null;
+  scopeResult: ScopeClassifyResponse | null;
+  changeOrderDraftItems: ChangeOrderDraftItem[];
   editedBrief: Record<string, string>;
   editedQuestions: Record<string, string>;
   isLoading: boolean;
@@ -123,6 +180,9 @@ type AnalysisAction =
   | { type: 'SET_FEASIBILITY_RESULT'; payload: FeasibilityResponse | null }
   | { type: 'SET_NEGOTIATE_RESULT'; payload: NegotiateResponse | null }
   | { type: 'SET_RISK_RESULT'; payload: RiskResponse | null }
+  | { type: 'SET_LOCKED_BASELINE'; payload: LockedBaseline | null }
+  | { type: 'SET_SCOPE_RESULT'; payload: ScopeClassifyResponse | null }
+  | { type: 'ADD_CHANGE_ORDER_DRAFT_ITEM'; payload: ChangeOrderDraftItem }
   | { type: 'UPDATE_BRIEF_FIELD'; payload: { key: string; value: string } }
   | { type: 'RESET_BRIEF_FIELD'; payload: string }
   | { type: 'UPDATE_QUESTION'; payload: { key: string; value: string } }
@@ -145,6 +205,9 @@ function createInitialState(): AnalysisState {
     feasibilityResult: null,
     negotiateResult: null,
     riskResult: null,
+    lockedBaseline: loadSavedBaseline(),
+    scopeResult: null,
+    changeOrderDraftItems: [],
     editedBrief: fallbackBrief,
     editedQuestions: session.editedQuestions,
     isLoading: false,
@@ -197,6 +260,16 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       return { ...state, negotiateResult: action.payload };
     case 'SET_RISK_RESULT':
       return { ...state, riskResult: action.payload };
+    case 'SET_LOCKED_BASELINE':
+      saveBaseline(action.payload);
+      return { ...state, lockedBaseline: action.payload };
+    case 'SET_SCOPE_RESULT':
+      return { ...state, scopeResult: action.payload };
+    case 'ADD_CHANGE_ORDER_DRAFT_ITEM':
+      return {
+        ...state,
+        changeOrderDraftItems: [...state.changeOrderDraftItems, action.payload],
+      };
     case 'UPDATE_BRIEF_FIELD': {
       const nextBrief = { ...state.editedBrief, [action.payload.key]: action.payload.value };
       saveSession({
@@ -271,6 +344,9 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         feasibilityResult: null,
         negotiateResult: null,
         riskResult: null,
+        lockedBaseline: null,
+        scopeResult: null,
+        changeOrderDraftItems: [],
         editedBrief: {},
         editedQuestions: {},
         isLoading: false,
@@ -293,6 +369,9 @@ interface AnalysisContextValue {
   setFeasibilityResult: (result: FeasibilityResponse | null) => void;
   setNegotiateResult: (result: NegotiateResponse | null) => void;
   setRiskResult: (result: RiskResponse | null) => void;
+  setLockedBaseline: (baseline: LockedBaseline | null) => void;
+  setScopeResult: (result: ScopeClassifyResponse | null) => void;
+  addChangeOrderDraftItem: (item: ChangeOrderDraftItem) => void;
   updateBriefField: (key: string, value: string) => void;
   resetBriefField: (key: string) => void;
   updateQuestion: (key: string, value: string) => void;
@@ -321,6 +400,12 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'SET_NEGOTIATE_RESULT', payload: result }),
       setRiskResult: (result) =>
         dispatch({ type: 'SET_RISK_RESULT', payload: result }),
+      setLockedBaseline: (baseline) =>
+        dispatch({ type: 'SET_LOCKED_BASELINE', payload: baseline }),
+      setScopeResult: (result) =>
+        dispatch({ type: 'SET_SCOPE_RESULT', payload: result }),
+      addChangeOrderDraftItem: (item) =>
+        dispatch({ type: 'ADD_CHANGE_ORDER_DRAFT_ITEM', payload: item }),
       updateBriefField: (key, value) =>
         dispatch({ type: 'UPDATE_BRIEF_FIELD', payload: { key, value } }),
       resetBriefField: (key) => dispatch({ type: 'RESET_BRIEF_FIELD', payload: key }),

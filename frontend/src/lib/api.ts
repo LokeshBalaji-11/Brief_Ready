@@ -171,6 +171,10 @@ export type IntakeFormRequest = paths['/api/intake/form']['post']['requestBody']
 export type IntakeFormResponse = paths['/api/intake/form']['post']['responses']['200']['content']['application/json'];
 export type DiffRequest = paths['/api/diff']['post']['requestBody']['content']['application/json'];
 export type DiffResponse = paths['/api/diff']['post']['responses']['200']['content']['application/json'];
+export type BaselineRequest = paths['/api/baseline/lock']['post']['requestBody']['content']['application/json'];
+export type BaselineResponse = paths['/api/baseline/lock']['post']['responses']['200']['content']['application/json'];
+export type BaselineVerifyRequest = paths['/api/baseline/verify']['post']['requestBody']['content']['application/json'];
+export type BaselineVerifyResponse = paths['/api/baseline/verify']['post']['responses']['200']['content']['application/json'];
 export type ExportRequest = paths['/api/export/markdown']['post']['requestBody']['content']['application/json'];
 
 async function apiExport(
@@ -304,6 +308,16 @@ export const api = {
     }),
   diff: (payload: DiffRequest) =>
     apiRequest<DiffResponse>('/api/diff', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  lockBaseline: (payload: BaselineRequest) =>
+    apiRequest<BaselineResponse>('/api/baseline/lock', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  verifyBaseline: (payload: BaselineVerifyRequest) =>
+    apiRequest<BaselineVerifyResponse>('/api/baseline/verify', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
