@@ -75,8 +75,10 @@ export function parseRfc7807Error(
 
     const explicitCode =
       typeof problem.code === 'string' && problem.code.trim() ? problem.code.trim() : undefined;
+    const detailCode =
+      detail === 'PRIVACY_MODE_NO_AI' ? 'PRIVACY_MODE_NO_AI' : undefined;
     const derivedCode = deriveCodeFromType(type);
-    const code = explicitCode ?? derivedCode ?? `HTTP_${status}`;
+    const code = explicitCode ?? detailCode ?? derivedCode ?? `HTTP_${status}`;
 
     return new ApiError({
       code,
@@ -149,16 +151,60 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   return body as T;
 }
 
+export type PrivacyMode = 'off' | 'redact' | 'no_ai';
+
 export type HealthResponse = paths['/api/health']['get']['responses']['200']['content']['application/json'];
 export type TrustReportResponse = paths['/api/trust-report']['get']['responses']['200']['content']['application/json'];
 export type AnalyzeRequest = paths['/api/analyze']['post']['requestBody']['content']['application/json'];
 export type AnalyzeResponse = paths['/api/analyze']['post']['responses']['200']['content']['application/json'];
+export type FeasibilityRequest = paths['/api/feasibility']['post']['requestBody']['content']['application/json'];
+export type FeasibilityResponse = paths['/api/feasibility']['post']['responses']['200']['content']['application/json'];
+export type RiskRequest = paths['/api/risk']['post']['requestBody']['content']['application/json'];
+export type RiskResponse = paths['/api/risk']['post']['responses']['200']['content']['application/json'];
+export type NegotiateRequest = paths['/api/negotiate']['post']['requestBody']['content']['application/json'];
+export type NegotiateResponse = paths['/api/negotiate']['post']['responses']['200']['content']['application/json'];
+export type ScopeClassifyRequest = paths['/api/scope/classify']['post']['requestBody']['content']['application/json'];
+export type ScopeClassifyResponse = paths['/api/scope/classify']['post']['responses']['200']['content']['application/json'];
+export type ChangeOrderRequest = paths['/api/change-order']['post']['requestBody']['content']['application/json'];
+export type ChangeOrderResponse = paths['/api/change-order']['post']['responses']['200']['content']['application/json'];
+export type IntakeFormRequest = paths['/api/intake/form']['post']['requestBody']['content']['application/json'];
+export type IntakeFormResponse = paths['/api/intake/form']['post']['responses']['200']['content']['application/json'];
 
 export const api = {
   health: () => apiRequest<HealthResponse>('/api/health', { method: 'GET' }),
   trustReport: () => apiRequest<TrustReportResponse>('/api/trust-report', { method: 'GET' }),
   analyze: (payload: AnalyzeRequest) =>
     apiRequest<AnalyzeResponse>('/api/analyze', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  feasibility: (payload: FeasibilityRequest) =>
+    apiRequest<FeasibilityResponse>('/api/feasibility', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  risk: (payload: RiskRequest) =>
+    apiRequest<RiskResponse>('/api/risk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  negotiate: (payload: NegotiateRequest) =>
+    apiRequest<NegotiateResponse>('/api/negotiate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  scopeClassify: (payload: ScopeClassifyRequest) =>
+    apiRequest<ScopeClassifyResponse>('/api/scope/classify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  changeOrder: (payload: ChangeOrderRequest) =>
+    apiRequest<ChangeOrderResponse>('/api/change-order', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  intakeForm: (payload: IntakeFormRequest) =>
+    apiRequest<IntakeFormResponse>('/api/intake/form', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

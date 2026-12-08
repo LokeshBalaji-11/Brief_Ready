@@ -1,8 +1,31 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
-import type { AnalyzeResponse, ApiError } from '@/lib/api';
+import type { AnalyzeResponse, ApiError, PrivacyMode } from '@/lib/api';
+
+export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
+
+export function getSavedPrivacyMode(): PrivacyMode {
+  try {
+    const saved = window.localStorage.getItem(PRIVACY_MODE_STORAGE_KEY);
+    if (saved === 'off' || saved === 'redact' || saved === 'no_ai') {
+      return saved;
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+  return 'off';
+}
+
+export function savePrivacyMode(mode: PrivacyMode): void {
+  try {
+    window.localStorage.setItem(PRIVACY_MODE_STORAGE_KEY, mode);
+  } catch {
+    // Ignore localStorage access errors
+  }
+}
 
 export interface AnalysisState {
   sourceText: string;
+  privacyMode: PrivacyMode;
   analysis: AnalyzeResponse | null;
   isLoading: boolean;
   error: ApiError | null;
@@ -11,24 +34,31 @@ export interface AnalysisState {
 
 type AnalysisAction =
   | { type: 'SET_SOURCE_TEXT'; payload: string }
+  | { type: 'SET_PRIVACY_MODE'; payload: PrivacyMode }
   | { type: 'START_ANALYSIS' }
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
   | { type: 'SELECT_ITEM'; payload: string | null }
   | { type: 'RESET' };
 
-const initialState: AnalysisState = {
-  sourceText: '',
-  analysis: null,
-  isLoading: false,
-  error: null,
-  selectedItemId: null,
-};
+function createInitialState(): AnalysisState {
+  return {
+    sourceText: '',
+    privacyMode: getSavedPrivacyMode(),
+    analysis: null,
+    isLoading: false,
+    error: null,
+    selectedItemId: null,
+  };
+}
 
 function analysisReducer(state: AnalysisState, action: AnalysisAction): AnalysisState {
   switch (action.type) {
     case 'SET_SOURCE_TEXT':
       return { ...state, sourceText: action.payload };
+    case 'SET_PRIVACY_MODE':
+      savePrivacyMode(action.payload);
+      return { ...state, privacyMode: action.payload };
     case 'START_ANALYSIS':
       return { ...state, isLoading: true, error: null };
     case 'ANALYSIS_SUCCESS':
@@ -38,7 +68,15 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
     case 'SELECT_ITEM':
       return { ...state, selectedItemId: action.payload };
     case 'RESET':
-      return initialState;
+      savePrivacyMode('off');
+      return {
+        sourceText: '',
+        privacyMode: 'off',
+        analysis: null,
+        isLoading: false,
+        error: null,
+        selectedItemId: null,
+      };
     default:
       return state;
   }
@@ -47,6 +85,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
 interface AnalysisContextValue {
   state: AnalysisState;
   setSourceText: (text: string) => void;
+  setPrivacyMode: (mode: PrivacyMode) => void;
   startAnalysis: () => void;
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
   setAnalysisError: (error: ApiError) => void;
@@ -57,12 +96,13 @@ interface AnalysisContextValue {
 const AnalysisContext = createContext<AnalysisContextValue | null>(null);
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(analysisReducer, initialState);
+  const [state, dispatch] = useReducer(analysisReducer, undefined, createInitialState);
 
   const value = useMemo<AnalysisContextValue>(
     () => ({
       state,
       setSourceText: (text) => dispatch({ type: 'SET_SOURCE_TEXT', payload: text }),
+      setPrivacyMode: (mode) => dispatch({ type: 'SET_PRIVACY_MODE', payload: mode }),
       startAnalysis: () => dispatch({ type: 'START_ANALYSIS' }),
       setAnalysisSuccess: (analysis) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: analysis }),
       setAnalysisError: (error) => dispatch({ type: 'ANALYSIS_ERROR', payload: error }),

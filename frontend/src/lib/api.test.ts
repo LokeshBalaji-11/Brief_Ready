@@ -120,4 +120,21 @@ describe('apiRequest error handling', () => {
       detail: 'LLM provider timeout',
     });
   });
+
+  it('maps FastAPI 409 PRIVACY_MODE_NO_AI to ApiError with code PRIVACY_MODE_NO_AI', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ detail: 'PRIVACY_MODE_NO_AI' }), {
+        status: 409,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    await expect(
+      apiRequest('/api/feasibility', { method: 'POST', body: '{}' }),
+    ).rejects.toMatchObject({
+      name: 'ApiError',
+      code: 'PRIVACY_MODE_NO_AI',
+      status: 409,
+    });
+  });
 });
