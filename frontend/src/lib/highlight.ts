@@ -106,3 +106,158 @@ export function extractDroppedQuotesCount(analysis: AnalyzeResponse | null): num
   }
   return 0;
 }
+
+export interface LexiconItem {
+  id: string;
+  term: string;
+  category: string;
+  source: string;
+  span: QuoteSpan;
+}
+
+export function extractLexiconItems(analysis: AnalyzeResponse | null): LexiconItem[] {
+  if (!analysis || typeof analysis !== 'object') return [];
+  const raw = (analysis as Record<string, unknown>).lexicon_items;
+  if (!Array.isArray(raw)) return [];
+
+  const result: LexiconItem[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const entry = raw[i];
+    if (!entry || typeof entry !== 'object') continue;
+    const record = entry as Record<string, unknown>;
+    const term = typeof record.term === 'string' ? record.term : '';
+    const category = typeof record.category === 'string' ? record.category : 'vague';
+    const source = typeof record.source === 'string' ? record.source : 'lexicon';
+    const spanObj = record.span;
+    if (!spanObj || typeof spanObj !== 'object') continue;
+    const s = spanObj as Record<string, unknown>;
+    if (
+      typeof s.utf16_start !== 'number' ||
+      typeof s.utf16_end !== 'number' ||
+      !Number.isFinite(s.utf16_start) ||
+      !Number.isFinite(s.utf16_end)
+    ) {
+      continue;
+    }
+    result.push({
+      id: `lex-${i}-${s.utf16_start}`,
+      term,
+      category,
+      source,
+      span: {
+        text: term,
+        utf16_start: s.utf16_start,
+        utf16_end: s.utf16_end,
+      },
+    });
+  }
+  return result;
+}
+
+export interface ContradictionItem {
+  id: string;
+  quote1: string;
+  quote2: string;
+  span1: QuoteSpan;
+  span2: QuoteSpan;
+}
+
+export function extractContradictions(analysis: AnalyzeResponse | null): ContradictionItem[] {
+  if (!analysis || typeof analysis !== 'object') return [];
+  const raw = (analysis as Record<string, unknown>).contradictions;
+  if (!Array.isArray(raw)) return [];
+
+  const result: ContradictionItem[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const entry = raw[i];
+    if (!entry || typeof entry !== 'object') continue;
+    const r = entry as Record<string, unknown>;
+    if (
+      typeof r.utf16_start1 !== 'number' ||
+      typeof r.utf16_end1 !== 'number' ||
+      typeof r.utf16_start2 !== 'number' ||
+      typeof r.utf16_end2 !== 'number'
+    ) {
+      continue;
+    }
+    const quote1 = typeof r.quote1 === 'string' ? r.quote1 : '';
+    const quote2 = typeof r.quote2 === 'string' ? r.quote2 : '';
+    result.push({
+      id: `contra-${i}-${r.utf16_start1}-${r.utf16_start2}`,
+      quote1,
+      quote2,
+      span1: { text: quote1, utf16_start: r.utf16_start1, utf16_end: r.utf16_end1 },
+      span2: { text: quote2, utf16_start: r.utf16_start2, utf16_end: r.utf16_end2 },
+    });
+  }
+  return result;
+}
+
+export interface TextSegment {
+  text: string;
+  start: number;
+  end: number;
+  isActive: boolean;
+  isFirstActive: boolean;
+  lexicon: LexiconItem | null;
+  isLexiconEnd: boolean;
+}
+
+export function segmentTextByAnnotations(
+  text: string,
+  activeSpans: QuoteSpan[],
+  lexiconItems: LexiconItem[],
+): TextSegment[] {
+  if (!text) return [];
+
+  const clamp = (n: number) => Math.max(0, Math.min(text.length, Math.trunc(n)));
+  const boundaries = new Set<number>([0, text.length]);
+
+  const clampedActive = activeSpans
+    .map((s) => ({ start: clamp(s.utf16_start), end: clamp(s.utf16_end) }))
+    .filter((s) => s.end > s.start);
+
+  const clampedLexicon = lexiconItems
+    .map((item) => ({
+      item,
+      start: clamp(item.span.utf16_start),
+      end: clamp(item.span.utf16_end),
+    }))
+    .filter((l) => l.end > l.start);
+
+  for (const s of clampedActive) {
+    boundaries.add(s.start);
+    boundaries.add(s.end);
+  }
+  for (const l of clampedLexicon) {
+    boundaries.add(l.start);
+    boundaries.add(l.end);
+  }
+
+  const sorted = Array.from(boundaries).sort((a, b) => a - b);
+  const segments: TextSegment[] = [];
+  let markedFirstActive = false;
+
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    const start = sorted[i];
+    const end = sorted[i + 1];
+    if (end <= start) continue;
+
+    const isActive = clampedActive.some((s) => s.start <= start && s.end >= end);
+    const lexMatch = clampedLexicon.find((l) => l.start <= start && l.end >= end) ?? null;
+    const isFirstActive = isActive && !markedFirstActive;
+    if (isFirstActive) markedFirstActive = true;
+
+    segments.push({
+      text: text.slice(start, end),
+      start,
+      end,
+      isActive,
+      isFirstActive,
+      lexicon: lexMatch ? lexMatch.item : null,
+      isLexiconEnd: lexMatch ? lexMatch.end === end : false,
+    });
+  }
+
+  return segments;
+}

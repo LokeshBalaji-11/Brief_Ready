@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
 import type { AnalyzeResponse, ApiError, PrivacyMode } from '@/lib/api';
+import type { QuoteSpan } from '@/lib/highlight';
 
 export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
 
@@ -30,6 +31,7 @@ export interface AnalysisState {
   isLoading: boolean;
   error: ApiError | null;
   selectedItemId: string | null;
+  activeSpans: QuoteSpan[];
 }
 
 type AnalysisAction =
@@ -39,6 +41,7 @@ type AnalysisAction =
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
   | { type: 'SELECT_ITEM'; payload: string | null }
+  | { type: 'SELECT_SPANS'; payload: { key: string | null; spans: QuoteSpan[] } }
   | { type: 'CLEAR_RESULT' }
   | { type: 'RESET' };
 
@@ -50,6 +53,7 @@ function createInitialState(): AnalysisState {
     isLoading: false,
     error: null,
     selectedItemId: null,
+    activeSpans: [],
   };
 }
 
@@ -63,13 +67,32 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
     case 'START_ANALYSIS':
       return { ...state, isLoading: true, error: null };
     case 'ANALYSIS_SUCCESS':
-      return { ...state, isLoading: false, error: null, analysis: action.payload };
+      return {
+        ...state,
+        isLoading: false,
+        error: null,
+        analysis: action.payload,
+        selectedItemId: null,
+        activeSpans: [],
+      };
     case 'ANALYSIS_ERROR':
       return { ...state, isLoading: false, error: action.payload };
     case 'SELECT_ITEM':
       return { ...state, selectedItemId: action.payload };
+    case 'SELECT_SPANS':
+      return {
+        ...state,
+        selectedItemId: action.payload.key,
+        activeSpans: action.payload.spans,
+      };
     case 'CLEAR_RESULT':
-      return { ...state, analysis: null, error: null, selectedItemId: null };
+      return {
+        ...state,
+        analysis: null,
+        error: null,
+        selectedItemId: null,
+        activeSpans: [],
+      };
     case 'RESET':
       savePrivacyMode('off');
       return {
@@ -79,6 +102,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         isLoading: false,
         error: null,
         selectedItemId: null,
+        activeSpans: [],
       };
     default:
       return state;
@@ -93,6 +117,7 @@ interface AnalysisContextValue {
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
   setAnalysisError: (error: ApiError) => void;
   selectItem: (id: string | null) => void;
+  selectSpans: (key: string | null, spans: QuoteSpan[]) => void;
   clearResult: () => void;
   resetAnalysis: () => void;
 }
@@ -111,6 +136,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       setAnalysisSuccess: (analysis) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: analysis }),
       setAnalysisError: (error) => dispatch({ type: 'ANALYSIS_ERROR', payload: error }),
       selectItem: (id) => dispatch({ type: 'SELECT_ITEM', payload: id }),
+      selectSpans: (key, spans) =>
+        dispatch({ type: 'SELECT_SPANS', payload: { key, spans } }),
       clearResult: () => dispatch({ type: 'CLEAR_RESULT' }),
       resetAnalysis: () => dispatch({ type: 'RESET' }),
     }),
