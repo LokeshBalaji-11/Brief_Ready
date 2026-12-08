@@ -14,43 +14,43 @@
 @tailwind utilities;
 
 :root {
-  /* Light theme: warm off-white "evidence desk" */
-  --bg-canvas: 250 248 244;
-  --bg-surface: 255 255 255;
-  --bg-elevated: 255 255 255;
-  --bg-subtle: 243 240 234;
+  /* Deep obsidian canvas + luminous pink/magenta Liquid Glass */
+  --bg-canvas: 5 5 10;
+  --bg-surface: 20 12 24;
+  --bg-elevated: 30 16 34;
+  --bg-subtle: 36 20 40;
 
-  --text-primary: 24 24 27;
-  --text-secondary: 72 72 80;
-  --text-muted: 105 105 115;
+  --text-primary: 255 255 255;
+  --text-secondary: 214 206 224;
+  --text-muted: 162 150 176;
 
-  --border-hairline: 228 224 216;
-  --border-strong: 200 194 184;
+  --border-hairline: 64 42 68;
+  --border-strong: 98 62 102;
 
-  /* Single accent: calm indigo */
-  --accent: 67 56 202;
-  --accent-hover: 55 48 163;
-  --accent-fg: 255 255 255;
-  --accent-soft: 238 242 255;
+  /* Single accent: neon pink/magenta */
+  --accent: 244 114 182;
+  --accent-hover: 249 168 212;
+  --accent-fg: 16 6 14;
+  --accent-soft: 76 22 58;
 
-  /* Muted semantic states */
-  --state-confirmed-bg: 236 253 245;
-  --state-confirmed-fg: 21 128 61;
-  --state-confirmed-border: 187 247 208;
+  /* Muted semantic states tuned for dark glass contrast */
+  --state-confirmed-bg: 20 48 35;
+  --state-confirmed-fg: 110 231 183;
+  --state-confirmed-border: 34 84 61;
 
-  --state-unclear-bg: 255 251 235;
-  --state-unclear-fg: 161 98 7;
-  --state-unclear-border: 253 230 138;
+  --state-unclear-bg: 56 41 18;
+  --state-unclear-fg: 252 211 77;
+  --state-unclear-border: 92 68 28;
 
-  --state-missing-bg: 254 242 242;
-  --state-missing-fg: 185 28 28;
-  --state-missing-border: 254 202 202;
+  --state-missing-bg: 61 24 28;
+  --state-missing-fg: 252 165 165;
+  --state-missing-border: 102 38 44;
 
-  --danger-bg: 254 242 242;
-  --danger-fg: 185 28 28;
-  --danger-border: 252 165 165;
+  --danger-bg: 61 24 28;
+  --danger-fg: 252 165 165;
+  --danger-border: 120 44 50;
 
-  --ring-focus: 67 56 202;
+  --ring-focus: 244 114 182;
 
   /* 8px spacing grid */
   --space-1: 0.5rem;
@@ -74,23 +74,23 @@
 }
 
 .dark {
-  /* Dark theme: deep ink */
-  --bg-canvas: 14 16 21;
-  --bg-surface: 21 24 32;
-  --bg-elevated: 28 32 42;
-  --bg-subtle: 32 37 48;
+  /* Dark theme: deep obsidian + luminous pink/magenta glass */
+  --bg-canvas: 5 5 10;
+  --bg-surface: 22 10 20;
+  --bg-elevated: 32 14 28;
+  --bg-subtle: 38 18 35;
 
-  --text-primary: 244 244 246;
-  --text-secondary: 188 193 204;
-  --text-muted: 148 154 168;
+  --text-primary: 255 255 255;
+  --text-secondary: 218 206 222;
+  --text-muted: 168 150 172;
 
-  --border-hairline: 42 47 60;
-  --border-strong: 64 71 90;
+  --border-hairline: 64 38 60;
+  --border-strong: 96 56 88;
 
-  --accent: 165 180 252;
-  --accent-hover: 199 210 254;
-  --accent-fg: 15 18 30;
-  --accent-soft: 30 27 75;
+  --accent: 244 114 182;
+  --accent-hover: 249 168 212;
+  --accent-fg: 16 6 14;
+  --accent-soft: 76 22 58;
 
   --state-confirmed-bg: 20 48 35;
   --state-confirmed-fg: 110 231 183;
@@ -108,7 +108,7 @@
   --danger-fg: 252 165 165;
   --danger-border: 120 44 50;
 
-  --ring-focus: 129 140 248;
+  --ring-focus: 244 114 182;
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.28), 0 1px 3px 0 rgb(0 0 0 / 0.22);
   --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.35), 0 10px 22px -6px rgb(0 0 0 / 0.3);
@@ -232,6 +232,73 @@
   .ambient-orb,
   .ambient-orb-slow,
   .quote-highlight-sweep::after {
+    animation: none;
+  }
+}
+
+/* Apple Liquid Glass & Luminous Pinkish Ambient Canvas */
+.glass-panel {
+  background-color: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  box-shadow:
+    0 20px 50px -12px rgb(0 0 0 / 0.6),
+    0 0 36px -12px rgb(236 72 153 / 0.24),
+    inset 0 1px 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.pink-mesh-bg {
+  background-color: #09040c;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 14% 12%, rgb(236 72 153 / 0.3), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 86% 22%, rgb(217 70 239 / 0.24), transparent 60%),
+    radial-gradient(ellipse 62% 55% at 52% 92%, rgb(139 92 246 / 0.22), transparent 62%);
+}
+
+.neon-pink-glow {
+  box-shadow:
+    0 0 30px -4px rgb(236 72 153 / 0.65),
+    0 8px 24px -6px rgb(217 70 239 / 0.5);
+}
+
+@keyframes tree-energy-pulse {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+@keyframes tree-branch-sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg) scale(1);
+  }
+  50% {
+    transform: rotate(0.6deg) scale(1.012);
+  }
+}
+
+.tree-energy-flow {
+  stroke-dasharray: 24 156;
+  animation: tree-energy-pulse 3.2s linear infinite;
+}
+
+.tree-canopy-sway {
+  transform-origin: 50% 85%;
+  animation: tree-branch-sway 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-energy-flow,
+  .tree-canopy-sway {
     animation: none;
   }
 }

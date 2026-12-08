@@ -17,20 +17,20 @@ export function TopBar() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-body-sm focus:font-medium focus:text-accent-fg"
       >
         {t('app.skipToContent')}
       </a>
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/[0.14] bg-[#0f0c18]/65 px-4 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-xl transition-all duration-300 sm:rounded-full sm:px-5">
         <div className="flex items-center gap-6">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-sm text-ink-primary transition-opacity hover:opacity-85"
+            className="flex items-center gap-2 rounded-full text-ink-primary transition-opacity duration-200 hover:opacity-85"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-accent-fg shadow-soft">
+            <span className="neon-pink-glow flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg">
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="text-body font-semibold tracking-tight">{t('app.name')}</span>
@@ -44,10 +44,10 @@ export function TopBar() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-md px-3 py-1.5 text-body-sm font-medium transition-colors',
+                    'rounded-full px-3.5 py-1.5 text-body-sm font-medium transition-all duration-200',
                     isActive
-                      ? 'bg-accent-soft text-accent'
-                      : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
+                      ? 'bg-accent-soft text-accent dark:bg-white/[0.12] dark:text-white'
+                      : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary dark:hover:bg-white/[0.06]',
                   )
                 }
               >
@@ -66,7 +66,7 @@ export function TopBar() {
       {/* Mobile navigation strip */}
       <nav
         aria-label="Mobile"
-        className="flex items-center gap-1 overflow-x-auto border-t border-border px-4 py-1.5 md:hidden"
+        className="glass-panel mx-auto mt-1.5 flex max-w-7xl items-center gap-1 overflow-x-auto rounded-xl px-3 py-1.5 md:hidden"
       >
         {navLinks.map((item) => (
           <NavLink
@@ -75,9 +75,9 @@ export function TopBar() {
             end={item.end}
             className={({ isActive }) =>
               cn(
-                'shrink-0 rounded-md px-2.5 py-1 text-caption font-medium transition-colors',
+                'shrink-0 rounded-full px-2.5 py-1 text-caption font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-accent-soft text-accent'
+                  ? 'bg-accent-soft text-accent dark:bg-white/[0.12] dark:text-white'
                   : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
               )
             }

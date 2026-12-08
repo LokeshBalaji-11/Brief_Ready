@@ -19,12 +19,12 @@ export function SectionCard({
   return (
     <section
       className={cn(
-        'rounded-lg border border-border bg-surface p-5 shadow-card sm:p-6',
+        'glass-panel rounded-2xl p-5 shadow-card transition-all duration-300 ease-out sm:p-6',
         className,
       )}
     >
       {(title || subtitle || actions) ? (
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4 dark:border-white/[0.1]">
           <div className="space-y-1">
             {title ? <h2 className="text-h3 text-ink-primary">{title}</h2> : null}
             {subtitle ? <p className="text-body-sm text-ink-secondary">{subtitle}</p> : null}

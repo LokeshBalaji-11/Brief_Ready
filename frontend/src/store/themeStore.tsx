@@ -13,7 +13,7 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // Ignore localStorage errors
   }
-  return 'light';
+  return 'dark';
 }
 
 interface ThemeContextValue {
