@@ -14,6 +14,8 @@ import {
   PanelLeftOpen,
   Pencil,
   Play,
+  Scale,
+  Tag,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -25,6 +27,7 @@ import { PageTransition } from '@/components/shared/MotionShell';
 import { NotBuiltYet } from '@/components/shared/NotBuiltYet';
 import { SectionCard } from '@/components/shared/SectionCard';
 import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
+import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
@@ -32,15 +35,23 @@ import {
   extractPrivacyPayload,
   PrivacySummary,
 } from '@/components/workspace/PrivacySummary';
+import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
-import { extractAnalysisItems, extractDroppedQuotesCount } from '@/lib/highlight';
+import {
+  extractAnalysisItems,
+  extractContradictions,
+  extractDroppedQuotesCount,
+  extractLexiconItems,
+} from '@/lib/highlight';
 import { cn } from '@/lib/utils';
 import { useAnalysisStore } from '@/store/analysisStore';
 
 type WorkspaceTabId =
   | 'items'
+  | 'vagueTerms'
+  | 'contradictions'
   | 'brief'
   | 'questions'
   | 'feasibility'
@@ -66,6 +77,8 @@ const NAV_GROUPS: NavGroup[] = [
     groupKey: 'analyze',
     items: [
       { id: 'items', labelKey: 'workspace.tabs.items', icon: ListChecks, requiresAi: false },
+      { id: 'vagueTerms', labelKey: 'workspace.tabs.vagueTerms', icon: Tag, requiresAi: false },
+      { id: 'contradictions', labelKey: 'workspace.tabs.contradictions', icon: Scale, requiresAi: false },
       { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText, requiresAi: true },
       { id: 'questions', labelKey: 'workspace.tabs.questions', icon: HelpCircle, requiresAi: true },
     ],
@@ -110,7 +123,7 @@ export function WorkspacePage() {
     startAnalysis,
     setAnalysisSuccess,
     setAnalysisError,
-    selectItem,
+    selectSpans,
     clearResult,
   } = useAnalysisStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
@@ -124,8 +137,17 @@ export function WorkspacePage() {
     ? extractPrivacyPayload((state.analysis as Record<string, unknown>).privacy)
     : null;
   const extractedItems = extractAnalysisItems(state.analysis);
+  const lexiconItems = extractLexiconItems(state.analysis);
+  const contradictions = extractContradictions(state.analysis);
   const droppedQuotesCount = extractDroppedQuotesCount(state.analysis);
-  const selectedItem = extractedItems.find((item) => item.id === state.selectedItemId) ?? null;
+
+  const tabCounts: Partial<Record<WorkspaceTabId, number>> = state.analysis
+    ? {
+        items: extractedItems.length,
+        vagueTerms: lexiconItems.length,
+        contradictions: contradictions.length,
+      }
+    : {};
 
   useEffect(() => {
     if (isNoAiMode && activeTabMeta.requiresAi) {
@@ -324,7 +346,8 @@ export function WorkspacePage() {
               {state.analysis ? (
                 <HighlightedText
                   text={state.sourceText}
-                  activeQuote={selectedItem?.quote ?? null}
+                  activeSpans={state.activeSpans}
+                  lexiconItems={lexiconItems}
                   activeKey={state.selectedItemId}
                 />
               ) : (
@@ -380,6 +403,7 @@ export function WorkspacePage() {
                 {ALL_TABS.map((tab) => {
                   const isDisabled = isNoAiMode && tab.requiresAi;
                   const isActive = activeTab === tab.id;
+                  const count = tabCounts[tab.id];
                   return (
                     <button
                       key={tab.id}
@@ -403,7 +427,17 @@ export function WorkspacePage() {
                             : 'text-ink-muted hover:text-ink-secondary',
                       )}
                     >
-                      <span className="relative z-10">{t(tab.labelKey)}</span>
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>{t(tab.labelKey)}</span>
+                        {typeof count === 'number' ? (
+                          <span
+                            data-testid={`tab-count-${tab.id}`}
+                            className="inline-flex items-center rounded-full border border-border bg-subtle px-1.5 py-0 font-mono text-[11px] leading-4 text-ink-secondary"
+                          >
+                            {count}
+                          </span>
+                        ) : null}
+                      </span>
                       {isActive ? (
                         <m.span
                           layoutId="workspace-tab-indicator"
@@ -444,7 +478,10 @@ export function WorkspacePage() {
                           <ItemsTab
                             items={extractedItems}
                             selectedItemId={state.selectedItemId}
-                            onSelectItem={selectItem}
+                            onSelectItem={(id) => {
+                              const found = extractedItems.find((i) => i.id === id);
+                              selectSpans(id, found?.quote ? [found.quote] : []);
+                            }}
                           />
                         </div>
                       ) : (
@@ -453,6 +490,20 @@ export function WorkspacePage() {
                           description={t('empty.workspaceBody')}
                         />
                       )
+                    ) : activeTab === 'vagueTerms' ? (
+                      <VagueTermsTab
+                        items={lexiconItems}
+                        selectedKey={state.selectedItemId}
+                        onSelect={(item) => selectSpans(item.id, [item.span])}
+                      />
+                    ) : activeTab === 'contradictions' ? (
+                      <ContradictionsTab
+                        items={contradictions}
+                        selectedKey={state.selectedItemId}
+                        onSelect={(item) =>
+                          selectSpans(item.id, [item.span1, item.span2])
+                        }
+                      />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
                     )}

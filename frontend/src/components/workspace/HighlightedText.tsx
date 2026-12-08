@@ -1,25 +1,36 @@
 import { useEffect, useRef } from 'react';
-import { splitByUtf16Span, type QuoteSpan } from '@/lib/highlight';
+import { useTranslation } from 'react-i18next';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
+  segmentTextByAnnotations,
+  type LexiconItem,
+  type QuoteSpan,
+} from '@/lib/highlight';
 import { cn } from '@/lib/utils';
 
 interface HighlightedTextProps {
   text: string;
-  activeQuote: QuoteSpan | null;
+  activeSpans: QuoteSpan[];
+  lexiconItems?: LexiconItem[];
   activeKey: string | null;
   className?: string;
 }
 
 export function HighlightedText({
   text,
-  activeQuote,
+  activeSpans,
+  lexiconItems = [],
   activeKey,
   className,
 }: HighlightedTextProps) {
+  const { t } = useTranslation();
   const markRef = useRef<HTMLElement | null>(null);
 
-  const split = activeQuote
-    ? splitByUtf16Span(text, activeQuote.utf16_start, activeQuote.utf16_end)
-    : null;
+  const segments = segmentTextByAnnotations(text, activeSpans, lexiconItems);
 
   useEffect(() => {
     const el = markRef.current;
@@ -33,7 +44,7 @@ export function HighlightedText({
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
       block: 'center',
     });
-  }, [activeKey, activeQuote?.utf16_start, activeQuote?.utf16_end]);
+  }, [activeKey, activeSpans]);
 
   return (
     <div
@@ -43,21 +54,47 @@ export function HighlightedText({
         className,
       )}
     >
-      {split ? (
-        <>
-          {split.before}
-          <mark
-            key={activeKey ?? `${activeQuote?.utf16_start}-${activeQuote?.utf16_end}`}
-            ref={markRef}
-            className="quote-highlight-sweep inline-block rounded-sm bg-accent-soft px-0.5 text-ink-primary ring-1 ring-accent/40"
-          >
-            {split.match}
-          </mark>
-          {split.after}
-        </>
-      ) : (
-        text
-      )}
+      {segments.map((seg) => {
+        const key = `${seg.start}-${seg.end}-${seg.isActive ? activeKey ?? 'active' : 'plain'}`;
+
+        const inner = seg.lexicon ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span
+                tabIndex={0}
+                data-testid="lexicon-hit"
+                className="cursor-help rounded-sm underline decoration-dotted decoration-2 decoration-state-unclear-fg underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {seg.text}
+                {seg.isLexiconEnd ? (
+                  <span className="ml-1 inline-flex items-center rounded-sm border border-state-unclear-border bg-state-unclear-bg px-1 py-0 align-baseline text-[11px] font-medium leading-tight text-state-unclear-fg">
+                    {t('workspace.lexicon.tag')}
+                  </span>
+                ) : null}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {t('workspace.lexicon.categoryLabel')}: {seg.lexicon.category}
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          seg.text
+        );
+
+        if (seg.isActive) {
+          return (
+            <mark
+              key={key}
+              ref={seg.isFirstActive ? markRef : undefined}
+              className="quote-highlight-sweep inline-block rounded-sm bg-accent-soft px-0.5 text-ink-primary ring-1 ring-accent/40"
+            >
+              {inner}
+            </mark>
+          );
+        }
+
+        return <span key={key}>{inner}</span>;
+      })}
     </div>
   );
 }
