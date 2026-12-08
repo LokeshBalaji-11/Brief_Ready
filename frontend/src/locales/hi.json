@@ -145,6 +145,31 @@
       "emptyTitle": "कोई विरोधाभास नहीं मिला",
       "emptyBody": "इस पाठ में कोई परस्पर विरोधी आँकड़े या कथन नहीं मिले।"
     },
+    "brief": {
+      "title": "प्रोजेक्ट ब्रीफ",
+      "subtitle": "सत्यापित आइटम से तैयार इनलाइन-संपादन योग्य दस्तावेज़।",
+      "editedBadge": "संपादित",
+      "resetField": "रीसेट करें",
+      "toBeConfirmed": "पुष्टि की जानी बाकी है",
+      "clientAnswered": "क्लाइंट द्वारा उत्तरित",
+      "copyBrief": "ब्रीफ कॉपी करें",
+      "copyFallbackTitle": "ब्रीफ मैन्युअल रूप से कॉपी करें",
+      "copyFallbackBody": "क्लिपबोर्ड एक्सेस अवरुद्ध था। नीचे दिए गए ब्रीफ पाठ को चुनें और कॉपी करें।",
+      "exportMarkdown": "Markdown निर्यात करें",
+      "exportPdf": "PDF निर्यात करें",
+      "exportMarkdownSuccess": "Markdown ब्रीफ निर्यात किया गया।",
+      "exportPdfSuccess": "PDF ब्रीफ निर्यात किया गया।",
+      "emptyTitle": "अभी कोई ब्रीफ तैयार नहीं हुआ",
+      "emptyBody": "प्रोजेक्ट ब्रीफ दस्तावेज़ संकलित करने के लिए विश्लेषण चलाएं।",
+      "fields": {
+        "scope": "दायरा",
+        "timeline": "समय-सीमा",
+        "budget": "बजट",
+        "ownership": "स्वामित्व",
+        "tech_stack": "टेक स्टैक",
+        "deliverables": "डिलिवरेबल्स"
+      }
+    },
     "privacy": {
       "label": "गोपनीयता मोड",
       "modes": {

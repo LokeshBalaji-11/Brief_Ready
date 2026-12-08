@@ -145,6 +145,31 @@
       "emptyTitle": "No contradictions detected",
       "emptyBody": "No conflicting figures or statements were detected in this text."
     },
+    "brief": {
+      "title": "Project Brief",
+      "subtitle": "Inline-editable document generated from verified items.",
+      "editedBadge": "edited",
+      "resetField": "Reset",
+      "toBeConfirmed": "To be confirmed",
+      "clientAnswered": "Client answered",
+      "copyBrief": "Copy brief",
+      "copyFallbackTitle": "Copy brief manually",
+      "copyFallbackBody": "Clipboard access was blocked. Select and copy the brief text below.",
+      "exportMarkdown": "Export Markdown",
+      "exportPdf": "Export PDF",
+      "exportMarkdownSuccess": "Markdown brief exported.",
+      "exportPdfSuccess": "PDF brief exported.",
+      "emptyTitle": "No brief generated yet",
+      "emptyBody": "Run an analysis to compile the project brief document.",
+      "fields": {
+        "scope": "Scope",
+        "timeline": "Timeline",
+        "budget": "Budget",
+        "ownership": "Ownership",
+        "tech_stack": "Tech stack",
+        "deliverables": "Deliverables"
+      }
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
