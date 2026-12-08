@@ -1,0 +1,189 @@
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';
+@import '@fontsource/noto-sans/700.css';
+@import '@fontsource/noto-sans-devanagari/400.css';
+@import '@fontsource/noto-sans-devanagari/500.css';
+@import '@fontsource/noto-sans-devanagari/600.css';
+@import '@fontsource/noto-sans-telugu/400.css';
+@import '@fontsource/noto-sans-telugu/500.css';
+@import '@fontsource/noto-sans-telugu/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light theme: warm off-white "evidence desk" */
+  --bg-canvas: 250 248 244;
+  --bg-surface: 255 255 255;
+  --bg-elevated: 255 255 255;
+  --bg-subtle: 243 240 234;
+
+  --text-primary: 24 24 27;
+  --text-secondary: 72 72 80;
+  --text-muted: 105 105 115;
+
+  --border-hairline: 228 224 216;
+  --border-strong: 200 194 184;
+
+  /* Single accent: calm indigo */
+  --accent: 67 56 202;
+  --accent-hover: 55 48 163;
+  --accent-fg: 255 255 255;
+  --accent-soft: 238 242 255;
+
+  /* Muted semantic states */
+  --state-confirmed-bg: 236 253 245;
+  --state-confirmed-fg: 21 128 61;
+  --state-confirmed-border: 187 247 208;
+
+  --state-unclear-bg: 255 251 235;
+  --state-unclear-fg: 161 98 7;
+  --state-unclear-border: 253 230 138;
+
+  --state-missing-bg: 254 242 242;
+  --state-missing-fg: 185 28 28;
+  --state-missing-border: 254 202 202;
+
+  --danger-bg: 254 242 242;
+  --danger-fg: 185 28 28;
+  --danger-border: 252 165 165;
+
+  --ring-focus: 67 56 202;
+
+  /* 8px spacing grid */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 2.5rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+
+  /* Radii (12-16px primary) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Soft layered shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.03);
+  --shadow-md: 0 2px 4px -1px rgb(24 24 27 / 0.04), 0 6px 16px -4px rgb(24 24 27 / 0.06);
+  --shadow-lg: 0 8px 24px -4px rgb(24 24 27 / 0.08), 0 16px 36px -8px rgb(24 24 27 / 0.08);
+}
+
+.dark {
+  /* Dark theme: deep ink */
+  --bg-canvas: 14 16 21;
+  --bg-surface: 21 24 32;
+  --bg-elevated: 28 32 42;
+  --bg-subtle: 32 37 48;
+
+  --text-primary: 244 244 246;
+  --text-secondary: 188 193 204;
+  --text-muted: 148 154 168;
+
+  --border-hairline: 42 47 60;
+  --border-strong: 64 71 90;
+
+  --accent: 165 180 252;
+  --accent-hover: 199 210 254;
+  --accent-fg: 15 18 30;
+  --accent-soft: 30 27 75;
+
+  --state-confirmed-bg: 20 48 35;
+  --state-confirmed-fg: 110 231 183;
+  --state-confirmed-border: 34 84 61;
+
+  --state-unclear-bg: 56 41 18;
+  --state-unclear-fg: 252 211 77;
+  --state-unclear-border: 92 68 28;
+
+  --state-missing-bg: 61 24 28;
+  --state-missing-fg: 252 165 165;
+  --state-missing-border: 102 38 44;
+
+  --danger-bg: 61 24 28;
+  --danger-fg: 252 165 165;
+  --danger-border: 120 44 50;
+
+  --ring-focus: 129 140 248;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.28), 0 1px 3px 0 rgb(0 0 0 / 0.22);
+  --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.35), 0 10px 22px -6px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 32px -4px rgb(0 0 0 / 0.45), 0 20px 44px -8px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  html {
+    font-family:
+      'Noto Sans',
+      'Noto Sans Devanagari',
+      'Noto Sans Telugu',
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: rgb(var(--border-hairline));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring-focus));
+    outline-offset: 2px;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(16px, -12px, 0) scale(1.04);
+    opacity: 0.65;
+  }
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--bg-surface) / 0.65),
+    transparent
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.ambient-orb {
+  animation: ambient-drift 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after,
+  .ambient-orb {
+    animation: none;
+  }
+}
