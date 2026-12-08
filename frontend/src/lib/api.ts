@@ -219,7 +219,54 @@ async function apiExport(
 
 export const api = {
   health: () => apiRequest<HealthResponse>('/api/health', { method: 'GET' }),
-  trustReport: () => apiRequest<TrustReportResponse>('/api/trust-report', { method: 'GET' }),
+  trustReport: async (): Promise<TrustReportResponse> => {
+    const url = `${getBaseUrl()}/api/trust-report`;
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json, text/markdown, text/plain, application/problem+json',
+        },
+      });
+    } catch (err) {
+      throw new ApiError({
+        code: 'NETWORK_ERROR',
+        status: 0,
+        title: 'Network error',
+        detail: err instanceof Error ? err.message : 'Failed to reach API server',
+        raw: err,
+      });
+    }
+
+    const contentType = response.headers.get('content-type') ?? '';
+    const isJson =
+      contentType.includes('application/json') || contentType.includes('application/problem+json');
+    let body: unknown = null;
+    try {
+      body = isJson ? await response.json() : await response.text();
+    } catch {
+      body = null;
+    }
+
+    if (
+      response.status === 404 &&
+      body &&
+      typeof body === 'object' &&
+      (body as Record<string, unknown>).status === 'no_evaluation_run_yet'
+    ) {
+      return body as TrustReportResponse;
+    }
+
+    if (!response.ok) {
+      throw parseRfc7807Error(body, response.status, response.statusText || 'Request failed');
+    }
+
+    if (typeof body === 'string') {
+      return { status: 'ok', markdown: body } as TrustReportResponse;
+    }
+    return body as TrustReportResponse;
+  },
   analyze: (payload: AnalyzeRequest) =>
     apiRequest<AnalyzeResponse>('/api/analyze', {
       method: 'POST',
