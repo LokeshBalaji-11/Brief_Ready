@@ -1,0 +1,307 @@
+import { useCallback, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ClipboardList,
+  FileDiff,
+  FileText,
+  Gauge,
+  GitBranch,
+  HelpCircle,
+  Layers,
+  ListChecks,
+  MessageSquareReply,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useTranslation } from 'react-i18next';
+import { CopyButton } from '@/components/shared/CopyButton';
+import { PageTransition } from '@/components/shared/MotionShell';
+import { NotBuiltYet } from '@/components/shared/NotBuiltYet';
+import { SectionCard } from '@/components/shared/SectionCard';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useAnalysisStore } from '@/store/analysisStore';
+
+type WorkspaceTabId =
+  | 'items'
+  | 'brief'
+  | 'questions'
+  | 'feasibility'
+  | 'risk'
+  | 'negotiation'
+  | 'versions'
+  | 'scope'
+  | 'changeOrder'
+  | 'intake';
+
+interface NavGroup {
+  groupKey: 'analyze' | 'reality' | 'reply' | 'changes' | 'client';
+  items: {
+    id: WorkspaceTabId;
+    labelKey: `workspace.tabs.${WorkspaceTabId}`;
+    icon: typeof ListChecks;
+  }[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    groupKey: 'analyze',
+    items: [
+      { id: 'items', labelKey: 'workspace.tabs.items', icon: ListChecks },
+      { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText },
+      { id: 'questions', labelKey: 'workspace.tabs.questions', icon: HelpCircle },
+    ],
+  },
+  {
+    groupKey: 'reality',
+    items: [
+      { id: 'feasibility', labelKey: 'workspace.tabs.feasibility', icon: Gauge },
+      { id: 'risk', labelKey: 'workspace.tabs.risk', icon: AlertTriangle },
+    ],
+  },
+  {
+    groupKey: 'reply',
+    items: [
+      { id: 'negotiation', labelKey: 'workspace.tabs.negotiation', icon: MessageSquareReply },
+    ],
+  },
+  {
+    groupKey: 'changes',
+    items: [
+      { id: 'versions', labelKey: 'workspace.tabs.versions', icon: GitBranch },
+      { id: 'scope', labelKey: 'workspace.tabs.scope', icon: Layers },
+      { id: 'changeOrder', labelKey: 'workspace.tabs.changeOrder', icon: FileDiff },
+    ],
+  },
+  {
+    groupKey: 'client',
+    items: [
+      { id: 'intake', labelKey: 'workspace.tabs.intake', icon: ClipboardList },
+    ],
+  },
+];
+
+const ALL_TABS = NAV_GROUPS.flatMap((g) => g.items);
+
+export function WorkspacePage() {
+  const { t } = useTranslation();
+  const { state, setSourceText } = useAnalysisStore();
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [leftPanePercent, setLeftPanePercent] = useState(44);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const activeTabMeta = ALL_TABS.find((tab) => tab.id === activeTab) ?? ALL_TABS[0];
+
+  const handlePointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const container = splitContainerRef.current;
+    if (!container) return;
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const rawPercent = ((moveEvent.clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.min(72, Math.max(28, rawPercent));
+      setLeftPanePercent(Math.round(clamped));
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }, []);
+
+  const handleResizeKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setLeftPanePercent((prev) => Math.max(28, prev - 2));
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setLeftPanePercent((prev) => Math.min(72, prev + 2));
+    }
+  }, []);
+
+  return (
+    <PageTransition>
+      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-7xl flex-col lg:flex-row">
+        {/* Slim grouped sidebar */}
+        <aside
+          aria-label={t('workspace.sidebar.navigationAria')}
+          className={cn(
+            'shrink-0 border-b border-border bg-surface/70 transition-[width] duration-200 lg:border-b-0 lg:border-r',
+            sidebarOpen ? 'lg:w-56' : 'lg:w-14',
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
+            {sidebarOpen ? (
+              <span className="text-caption font-semibold uppercase tracking-wider text-ink-muted">
+                {t('nav.workspace')}
+              </span>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label={t('workspace.sidebar.toggleAria')}
+              aria-expanded={sidebarOpen}
+              className="hidden h-7 w-7 lg:inline-flex"
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+
+          <nav className="flex gap-3 overflow-x-auto p-2.5 lg:block lg:space-y-4 lg:overflow-x-visible lg:p-3">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.groupKey} className="flex shrink-0 items-center gap-1 lg:block lg:space-y-1">
+                {sidebarOpen ? (
+                  <p className="hidden px-2 pb-1 text-caption font-semibold uppercase tracking-wider text-ink-muted lg:block">
+                    {t(`workspace.groups.${group.groupKey}`)}
+                  </p>
+                ) : null}
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      title={t(item.labelKey)}
+                      className={cn(
+                        'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body-sm font-medium transition-colors whitespace-nowrap lg:w-full',
+                        isActive
+                          ? 'bg-accent-soft text-accent'
+                          : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      {sidebarOpen ? <span>{t(item.labelKey)}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Resizable two-pane workspace */}
+        <div
+          ref={splitContainerRef}
+          className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-0 lg:p-6"
+        >
+          {/* Left pane: Original text */}
+          <div
+            style={{ '--left-pane': `${leftPanePercent}%` } as React.CSSProperties}
+            className="flex min-w-0 flex-col lg:w-[var(--left-pane)] lg:pr-3"
+          >
+            <SectionCard
+              title={t('workspace.panes.originalTextTitle')}
+              actions={
+                state.sourceText ? <CopyButton value={state.sourceText} /> : undefined
+              }
+              className="flex h-full flex-col"
+            >
+              <label htmlFor="workspace-original-text" className="sr-only">
+                {t('workspace.panes.originalTextTitle')}
+              </label>
+              <textarea
+                id="workspace-original-text"
+                value={state.sourceText}
+                onChange={(e) => setSourceText(e.target.value)}
+                placeholder={t('workspace.panes.originalTextPlaceholder')}
+                rows={12}
+                className="min-h-[240px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[420px]"
+              />
+              {!state.sourceText ? (
+                <p className="mt-2 text-caption text-ink-muted">
+                  {t('workspace.panes.emptyOriginalText')}
+                </p>
+              ) : null}
+            </SectionCard>
+          </div>
+
+          {/* Resize handle (desktop) */}
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label={t('workspace.panes.resizeHandleAria')}
+            aria-valuemin={28}
+            aria-valuemax={72}
+            aria-valuenow={leftPanePercent}
+            onPointerDown={handlePointerDown}
+            onKeyDown={handleResizeKeyDown}
+            className="hidden cursor-col-resize items-center justify-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:flex"
+          >
+            <div className="h-12 w-1 rounded-full bg-border-strong transition-colors hover:bg-accent" />
+          </div>
+
+          {/* Right pane: Tab strip with sliding indicator + tab content */}
+          <div className="flex min-w-0 flex-1 flex-col lg:pl-3">
+            <SectionCard className="flex h-full flex-col">
+              <div
+                role="tablist"
+                aria-label={t('workspace.sidebar.navigationAria')}
+                className="mb-5 flex items-center gap-1 overflow-x-auto border-b border-border pb-2"
+              >
+                {ALL_TABS.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={cn(
+                        'relative shrink-0 rounded-sm px-3 py-1.5 text-body-sm font-medium transition-colors',
+                        isActive
+                          ? 'text-ink-primary'
+                          : 'text-ink-muted hover:text-ink-secondary',
+                      )}
+                    >
+                      <span className="relative z-10">{t(tab.labelKey)}</span>
+                      {isActive ? (
+                        <m.span
+                          layoutId="workspace-tab-indicator"
+                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          className="absolute inset-x-1 -bottom-2 h-0.5 rounded-full bg-accent"
+                        />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <m.div
+                  key={activeTab}
+                  role="tabpanel"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex-1"
+                >
+                  <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
+                </m.div>
+              </AnimatePresence>
+            </SectionCard>
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}
