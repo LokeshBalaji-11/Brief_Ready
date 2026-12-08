@@ -30,6 +30,7 @@ import { SectionCard } from '@/components/shared/SectionCard';
 import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
 import { useToast } from '@/components/shared/Toast';
 import { BriefTab } from '@/components/workspace/BriefTab';
+import { ChangeOrderTab } from '@/components/workspace/ChangeOrderTab';
 import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
 import { FeasibilityTab } from '@/components/workspace/FeasibilityTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
@@ -149,6 +150,10 @@ export function WorkspacePage() {
     setLockedBaseline,
     setScopeResult,
     addChangeOrderDraftItem,
+    updateChangeOrderDraftItem,
+    removeChangeOrderDraftItem,
+    setChangeOrderResult,
+    freezeChangeOrder,
     updateBriefField,
     resetBriefField,
     updateQuestion,
@@ -645,6 +650,17 @@ export function WorkspacePage() {
                         onLockBaseline={setLockedBaseline}
                         onScopeResult={setScopeResult}
                         onSendToChangeOrder={addChangeOrderDraftItem}
+                      />
+                    ) : activeTab === 'changeOrder' ? (
+                      <ChangeOrderTab
+                        items={state.changeOrderDraftItems}
+                        privacyMode={state.privacyMode}
+                        result={state.changeOrderResult}
+                        frozen={state.changeOrderFrozen}
+                        onUpdateItem={updateChangeOrderDraftItem}
+                        onRemoveItem={removeChangeOrderDraftItem}
+                        onResult={setChangeOrderResult}
+                        onFreeze={freezeChangeOrder}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
