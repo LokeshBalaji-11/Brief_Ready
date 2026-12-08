@@ -29,4 +29,11 @@ test('live backend via vite preview proxy works end-to-end in No-AI mode (no HTT
   await page.getByRole('button', { name: /Run risk check/i }).click();
   await expect(page.getByText(/This scores the request, not the person\./i)).toBeVisible();
   await expect(page.getByText(/Risk dimensions/i)).toBeVisible({ timeout: 15000 });
+
+  // Verify AI-gated Feasibility returns structured LLM_UNAVAILABLE (503) instead of HTTP_500 when no valid API key is present
+  await page.getByRole('radio', { name: /Mask personal details before AI/i }).click();
+  await page.getByRole('tab', { name: /Feasibility/i }).click();
+  await page.getByRole('button', { name: /^Run$/i }).click();
+  await expect(page.getByText(/LLM_UNAVAILABLE/i)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/HTTP_500/i)).toHaveCount(0);
 });

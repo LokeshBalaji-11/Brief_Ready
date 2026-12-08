@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotionShell } from '@/components/shared/MotionShell';
@@ -82,13 +82,13 @@ describe('ItemsTab, VerificationCard, and UTF-16 quote highlighting', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Analyze' }));
 
     // Verification card shows API counts
-    expect(await screen.findByLabelText('Verification')).toBeInTheDocument();
-    expect(screen.getByText('Validated items')).toBeInTheDocument();
-    expect(screen.getByText('Dropped quotes')).toBeInTheDocument();
+    const verification = await screen.findByLabelText('Verification');
+    expect(within(verification).getByText('Validated items')).toBeInTheDocument();
+    expect(within(verification).getByText('Dropped quotes')).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText('3')).toBeInTheDocument();
-      expect(screen.getByText('2')).toBeInTheDocument();
+      expect(within(verification).getByText('3')).toBeInTheDocument();
+      expect(within(verification).getByText('2')).toBeInTheDocument();
     });
 
     // Grouped sections + source tags + notes
@@ -98,7 +98,7 @@ describe('ItemsTab, VerificationCard, and UTF-16 quote highlighting', () => {
 
     expect(screen.getByText('AI')).toBeInTheDocument();
     expect(screen.getByText('Lexicon')).toBeInTheDocument();
-    expect(screen.getByText('Client answer')).toBeInTheDocument();
+    expect(screen.getByText('Client answered')).toBeInTheDocument();
     expect(screen.getByText('Client requested an online booking portal.')).toBeInTheDocument();
 
     // Click item to highlight its quote in the left pane and scroll into view

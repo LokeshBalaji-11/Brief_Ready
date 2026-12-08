@@ -435,6 +435,21 @@
       "messagesCount": "{{count}} messages",
       "noMessagesYet": "Add messages with a speaker or paste an export above."
     },
+    "intake": {
+      "title": "Client Intake Form",
+      "subtitle": "Generate a shareable intake form for unclear or missing items and merge client answers back.",
+      "generate": "Generate form",
+      "generating": "Generating...",
+      "emptyTitle": "No analysis loaded",
+      "emptyBody": "Analyze a brief first to generate client intake questions.",
+      "createLink": "Copy client link",
+      "linkCopied": "Client intake link copied to clipboard.",
+      "overCapWarning": "Some questions exceed the recommended link cap and may be truncated in URLs.",
+      "mergeTitle": "Merge client answers",
+      "mergePlaceholder": "Paste the JSON or encoded answer blob from the client...",
+      "mergeButton": "Merge answers",
+      "mergeSuccess": "Client answers merged into items."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
