@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-08",
+  "model": "claude-3-5-sonnet-20241022",
+  "total_samples": 16,
+  "aggregate": {
+    "total_confirmed": 0,
+    "total_unclear": 0,
+    "total_missing": 0,
+    "total_dropped_quotes": 0,
+    "total_lexicon_hits": 0,
+    "verified_quote_rate": 1.0,
+    "total_runtime_sec": 0.0
+  },
+  "samples": [
+    {
+      "sample": "budget_only.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6cvnL6iwUU1w1k7Ps6\"}"
+    },
+    {
+      "sample": "contradictory.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6d8DR5t7NpB6fSm7hd\"}"
+    },
+    {
+      "sample": "deadline_only.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6dLY5fdGfS4aehCjRt\"}"
+    },
+    {
+      "sample": "hindi_1.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6dc7ChZoTr2NEPxAb9\"}"
+    },
+    {
+      "sample": "hindi_2.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6dqW6fGcPDmaB7GwtW\"}"
+    },
+    {
+      "sample": "hindi_3.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6e39bC2hNdJYt448ai\"}"
+    },
+    {
+      "sample": "hinglish_1.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6eEYC1E6daeh4KVxJi\"}"
+    },
+    {
+      "sample": "hinglish_2.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6eLXrso9vCQ3FMiWFg\"}"
+    },
+    {
+      "sample": "injection_attempt.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6eRPo9wt6xY1VNn6fM\"}"
+    },
+    {
+      "sample": "rambling.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6eZSVa5s6hsqn93MMC\"}"
+    },
+    {
+      "sample": "telugu_1.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6eoxs8q4eDc8V8BfcM\"}"
+    },
+    {
+      "sample": "telugu_2.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6ezkWNbit9cqVZq5dt\"}"
+    },
+    {
+      "sample": "telugu_3.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6f8aYvJ96giQL8Fw9Q\"}"
+    },
+    {
+      "sample": "very_short.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6fF4UR98DibDdsd5RD\"}"
+    },
+    {
+      "sample": "well_specified.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6fKnEnxpfnozzNgWJ7\"}"
+    },
+    {
+      "sample": "whatsapp_thread.txt",
+      "status": "error",
+      "error": "Anthropic API error (status 401): {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"},\"request_id\":\"req_011Chp6fQwo3rgWxAw7XqKna\"}"
+    }
+  ]
+}

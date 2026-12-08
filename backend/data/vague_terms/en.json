@@ -1,0 +1,30 @@
+{
+  "terms": [
+    {"term": "soon", "category": "time"},
+    {"term": "later", "category": "time"},
+    {"term": "eventually", "category": "time"},
+    {"term": "ASAP", "category": "time"},
+    {"term": "quickly", "category": "time"},
+    {"term": "fast", "category": "time"},
+    {"term": "shortly", "category": "time"},
+    {"term": "big", "category": "size"},
+    {"term": "small", "category": "size"},
+    {"term": "massive", "category": "size"},
+    {"term": "huge", "category": "size"},
+    {"term": "lots", "category": "size"},
+    {"term": "plenty", "category": "size"},
+    {"term": "good", "category": "quality"},
+    {"term": "better", "category": "quality"},
+    {"term": "best", "category": "quality"},
+    {"term": "nice", "category": "quality"},
+    {"term": "cool", "category": "style"},
+    {"term": "modern", "category": "style"},
+    {"term": "sleek", "category": "style"},
+    {"term": "somehow", "category": "quality"},
+    {"term": "whoever", "category": "ownership"},
+    {"term": "someone", "category": "ownership"},
+    {"term": "anyone", "category": "ownership"},
+    {"term": "team", "category": "ownership"},
+    {"term": "they", "category": "ownership"}
+  ]
+}

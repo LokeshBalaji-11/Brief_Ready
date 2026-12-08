@@ -1,0 +1,19 @@
+{
+  "weights": {
+    "vagueness": 0.20,
+    "budget_realism": 0.25,
+    "deadline_pressure": 0.25,
+    "ownership_gaps": 0.15,
+    "change_prone_wording": 0.10,
+    "contradictions": 0.05
+  },
+  "formulas": {
+    "vagueness": "score = min(100, lexicon_hits_count * 20)",
+    "budget_realism": "score = budget_status == 'infeasible' ? 100 : (budget_status == 'at_risk' ? 50 : 0)",
+    "deadline_pressure": "score = deadline_status == 'at_risk' or 'infeasible' ? 90 : 10",
+    "ownership_gaps": "score = ownership_confirmed ? 0 : 80",
+    "change_prone_wording": "score = change_words_count * 30",
+    "contradictions": "score = min(100, contradictions_count * 50)"
+  },
+  "disclaimer": "Risk scoring evaluates project specifications and requirements clarity, not personal capabilities or performance."
+}

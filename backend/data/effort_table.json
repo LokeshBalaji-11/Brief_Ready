@@ -1,0 +1,11 @@
+{
+  "auth": {"low_hours": 20, "high_hours": 40},
+  "payment": {"low_hours": 30, "high_hours": 60},
+  "database": {"low_hours": 15, "high_hours": 35},
+  "frontend": {"low_hours": 40, "high_hours": 90},
+  "api": {"low_hours": 25, "high_hours": 50},
+  "notifications": {"low_hours": 10, "high_hours": 25},
+  "search": {"low_hours": 20, "high_hours": 45},
+  "analytics": {"low_hours": 15, "high_hours": 30},
+  "default": {"low_hours": 25, "high_hours": 50}
+}

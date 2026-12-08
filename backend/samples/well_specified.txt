@@ -1,0 +1,1 @@
+Project scope is a React Native mobile app for inventory management. Budget is 250000 INR. Deadline is 8 weeks. Team lead is Priya Patel.

@@ -1,0 +1,19 @@
+{
+  "terms": [
+    {"term": "tvaraga", "category": "time"},
+    {"term": "konchem", "category": "size"},
+    {"term": "chala", "category": "size"},
+    {"term": "bagundi", "category": "quality"},
+    {"term": "manchi", "category": "quality"},
+    {"term": "evaro", "category": "ownership"},
+    {"term": "andaroo", "category": "size"},
+    {"term": "tarwata", "category": "time"},
+    {"term": "inkoti", "category": "quality"},
+    {"term": "inka", "category": "size"},
+    {"term": "pedda", "category": "size"},
+    {"term": "chinna", "category": "size"},
+    {"term": "sari", "category": "quality"},
+    {"term": "etula", "category": "style"},
+    {"term": "elago", "category": "style"}
+  ]
+}

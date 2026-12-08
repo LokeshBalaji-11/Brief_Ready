@@ -1,0 +1,19 @@
+{
+  "terms": [
+    {"term": "jaldi", "category": "time"},
+    {"term": "thoda", "category": "size"},
+    {"term": "bahut", "category": "size"},
+    {"term": "achha", "category": "quality"},
+    {"term": "badhiya", "category": "quality"},
+    {"term": "mast", "category": "quality"},
+    {"term": "sahi", "category": "quality"},
+    {"term": "kuch", "category": "size"},
+    {"term": "koi", "category": "ownership"},
+    {"term": "sab", "category": "size"},
+    {"term": "fatafat", "category": "time"},
+    {"term": "ekdum", "category": "quality"},
+    {"term": "heavy", "category": "size"},
+    {"term": "scene", "category": "style"},
+    {"term": "chill", "category": "style"}
+  ]
+}

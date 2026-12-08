@@ -1,0 +1,9 @@
+{
+  "weights": {
+    "out_of_scope_ratio": 0.50,
+    "ambiguous_ratio": 0.30,
+    "new_items_count": 0.20
+  },
+  "formula": "drift_score = min(100, (out_of_scope_count * 50 + ambiguous_count * 20 + new_items_count * 10))",
+  "disclaimer": "Drift score measures the proportion of out-of-scope or ambiguous requests compared to the established baseline."
+}

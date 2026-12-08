@@ -1,0 +1,29 @@
+{
+  "en": {
+    "to_be_confirmed": "To be confirmed",
+    "project_scope": "Project Scope",
+    "timeline": "Timeline & Deadlines",
+    "budget": "Budget & Financials",
+    "ownership": "Ownership & Roles",
+    "tech_stack": "Technology Stack",
+    "deliverables": "Key Deliverables"
+  },
+  "hi": {
+    "to_be_confirmed": "पुष्टि की जानी बाकी है",
+    "project_scope": "परियोजना का दायरा",
+    "timeline": "समय सीमा और डेडलाइन",
+    "budget": "बजट और वित्त",
+    "ownership": "स्वामित्व और भूमिकाएं",
+    "tech_stack": "तकनीकी स्टैक",
+    "deliverables": "मुख्य डिलीवरएबल्स"
+  },
+  "te": {
+    "to_be_confirmed": "నిర్ధారించవలసి ఉంది",
+    "project_scope": "ప్రాజెక్ట్ పరిధి",
+    "timeline": "గడువులు మరియు కాలపట్టిక",
+    "budget": "బడ్జెట్ మరియు ఆర్థిక విషయాలు",
+    "ownership": "యాజమాన్యం మరియు పాత్రలు",
+    "tech_stack": "టెక్నాలజీ స్టాక్",
+    "deliverables": "కీ డెలివరేబుల్స్"
+  }
+}

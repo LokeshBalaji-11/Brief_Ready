@@ -1,0 +1,3 @@
+Rohan [10:00 AM]: Hi team, we need a Django backend API.
+Sneha [10:02 AM]: Budget is 75000 INR.
+Rohan [10:05 AM]: Deadline is 3 weeks.

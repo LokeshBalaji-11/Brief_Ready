@@ -1,0 +1,19 @@
+{
+  "terms": [
+    {"term": "jaldi", "category": "time"},
+    {"term": "thoda", "category": "size"},
+    {"term": "bahut", "category": "size"},
+    {"term": "achha", "category": "quality"},
+    {"term": "badhiya", "category": "quality"},
+    {"term": "kuch", "category": "size"},
+    {"term": "koi", "category": "ownership"},
+    {"term": "koyi", "category": "ownership"},
+    {"term": "sab", "category": "size"},
+    {"term": "fir", "category": "time"},
+    {"term": "baad", "category": "time"},
+    {"term": "kisi", "category": "ownership"},
+    {"term": "waisa", "category": "style"},
+    {"term": "aisa", "category": "style"},
+    {"term": "theek", "category": "quality"}
+  ]
+}
