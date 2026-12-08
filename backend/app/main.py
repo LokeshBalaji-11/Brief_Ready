@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import get_settings, Settings
-from app.services.llm.base import LLM_UNAVAILABLE
+from app.services.llm.base import LLM_INVALID_OUTPUT, LLM_TIMEOUT, LLM_UNAVAILABLE
 from app.services.llm.anthropic_client import AnthropicClient
 from app.services.extraction import extract_requirements
 from app.services.export_markdown import export_markdown
@@ -256,6 +256,51 @@ def create_app() -> FastAPI:
                 "status": 422,
                 "detail": str(exc),
                 "code": "VALIDATION_ERROR",
+                "request_id": request_id,
+            },
+        )
+
+    @app.exception_handler(LLM_UNAVAILABLE)
+    async def llm_unavailable_handler(request: Request, exc: LLM_UNAVAILABLE) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "type": "https://httpstatuses.com/503",
+                "title": "AI model unavailable",
+                "status": 503,
+                "detail": str(exc),
+                "code": "LLM_UNAVAILABLE",
+                "request_id": request_id,
+            },
+        )
+
+    @app.exception_handler(LLM_INVALID_OUTPUT)
+    async def llm_invalid_output_handler(request: Request, exc: LLM_INVALID_OUTPUT) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        return JSONResponse(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            content={
+                "type": "https://httpstatuses.com/502",
+                "title": "AI model returned invalid output",
+                "status": 502,
+                "detail": str(exc),
+                "code": "LLM_INVALID_OUTPUT",
+                "request_id": request_id,
+            },
+        )
+
+    @app.exception_handler(LLM_TIMEOUT)
+    async def llm_timeout_handler(request: Request, exc: LLM_TIMEOUT) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        return JSONResponse(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            content={
+                "type": "https://httpstatuses.com/504",
+                "title": "AI model request timed out",
+                "status": 504,
+                "detail": str(exc),
+                "code": "LLM_TIMEOUT",
                 "request_id": request_id,
             },
         )
