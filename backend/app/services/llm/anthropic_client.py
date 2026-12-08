@@ -101,7 +101,10 @@ class OmniRouteClient:
                         if isinstance(block, dict) and block.get("type") == "text"
                     )
                     return _strip_code_fences(text)
-                if response.status_code in (429, 500, 502, 503, 504):
+                is_transient_combo_400 = (
+                    response.status_code == 400 and '"action":"retry"' in response.text.replace(" ", "")
+                )
+                if response.status_code in (429, 500, 502, 503, 504) or is_transient_combo_400:
                     if attempt < max_retries:
                         logger.warning(
                             "OmniRoute transient error %s, retrying (attempt %s)...",
