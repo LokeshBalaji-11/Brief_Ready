@@ -42,6 +42,7 @@ import {
 } from '@/components/workspace/PrivacySummary';
 import { QuestionsTab } from '@/components/workspace/QuestionsTab';
 import { RiskTab } from '@/components/workspace/RiskTab';
+import { ScopeTab } from '@/components/workspace/ScopeTab';
 import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { VersionsTab } from '@/components/workspace/VersionsTab';
@@ -145,6 +146,9 @@ export function WorkspacePage() {
     setFeasibilityResult,
     setNegotiateResult,
     setRiskResult,
+    setLockedBaseline,
+    setScopeResult,
+    addChangeOrderDraftItem,
     updateBriefField,
     resetBriefField,
     updateQuestion,
@@ -631,6 +635,16 @@ export function WorkspacePage() {
                           setSourceText(newText);
                           setAnalysisSuccess(newAnalysis);
                         }}
+                      />
+                    ) : activeTab === 'scope' ? (
+                      <ScopeTab
+                        analysis={state.analysis}
+                        privacyMode={state.privacyMode}
+                        lockedBaseline={state.lockedBaseline}
+                        scopeResult={state.scopeResult}
+                        onLockBaseline={setLockedBaseline}
+                        onScopeResult={setScopeResult}
+                        onSendToChangeOrder={addChangeOrderDraftItem}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
