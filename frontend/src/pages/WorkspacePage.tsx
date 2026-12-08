@@ -31,6 +31,7 @@ import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
 import { useToast } from '@/components/shared/Toast';
 import { BriefTab } from '@/components/workspace/BriefTab';
 import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
+import { FeasibilityTab } from '@/components/workspace/FeasibilityTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
@@ -138,6 +139,7 @@ export function WorkspacePage() {
     startAnalysis,
     setAnalysisSuccess,
     setAnalysisError,
+    setFeasibilityResult,
     updateBriefField,
     resetBriefField,
     updateQuestion,
@@ -588,6 +590,14 @@ export function WorkspacePage() {
                         onHighlightItem={(item) =>
                           selectSpans(item.id, item.quote ? [item.quote] : [])
                         }
+                      />
+                    ) : activeTab === 'feasibility' ? (
+                      <FeasibilityTab
+                        sourceText={state.sourceText}
+                        privacyMode={state.privacyMode}
+                        result={state.feasibilityResult}
+                        onResult={setFeasibilityResult}
+                        onHighlightQuote={(key, quote) => selectSpans(key, [quote])}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
