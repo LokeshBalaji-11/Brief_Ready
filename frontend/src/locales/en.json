@@ -111,7 +111,24 @@
     },
     "actions": {
       "analyze": "Analyze",
-      "analyzing": "Analyzing"
+      "analyzing": "Analyzing",
+      "editInput": "Edit input"
+    },
+    "items": {
+      "sources": {
+        "ai": "AI",
+        "lexicon": "Lexicon",
+        "clientAnswer": "Client answer"
+      },
+      "noQuote": "No matching quote in source text",
+      "selectHint": "Click to highlight in original text",
+      "emptyTitle": "No items extracted",
+      "emptyBody": "Run an analysis on your brief to see Confirmed, Unclear, and Missing items."
+    },
+    "verification": {
+      "title": "Verification",
+      "validatedLabel": "Validated items",
+      "droppedLabel": "Dropped quotes"
     },
     "privacy": {
       "label": "Privacy mode",
