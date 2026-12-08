@@ -70,14 +70,65 @@
     "subheadline": "Every requirement, risk, and open question stays anchored to the client's exact words—never guessed, never fabricated.",
     "ctaWorkspace": "Open Workspace",
     "ctaTrust": "View Trust Report",
+    "trustRow": "Quotes verified in code. Nothing is sent. Nothing stored on the server.",
     "illustrationLabel": "Example (illustration)",
     "illustrationTitle": "Illustrative preview — not live API output",
     "illustrationInputLabel": "Client message",
     "illustrationInputSample": "Need a booking portal by next month. Should work on phones too, maybe Stripe?",
     "illustrationOutputLabel": "Structured items",
     "illustrationItem1": "Booking portal web app",
-    "illustrationItem2": "Target timeline: next month",
-    "illustrationItem3": "Payment gateway: Stripe"
+    "illustrationItem1Quote": "Need a booking portal",
+    "illustrationItem2": "Payment gateway: maybe Stripe?",
+    "illustrationItem2Quote": "maybe Stripe?",
+    "illustrationItem3": "Budget & ownership",
+    "illustrationItem3Quote": "No source quote found",
+    "howItWorks": {
+      "title": "How it works",
+      "subtitle": "Three precise steps from messy client communications to verifiable project scope.",
+      "step1Title": "1. Ingest & Parse",
+      "step1Desc": "Paste client message text, upload documents (PDF, DOCX, TXT), or import WhatsApp / Slack threads.",
+      "step2Title": "2. Evidence Desk Analysis",
+      "step2Desc": "Extract requirements anchored to exact UTF-16 character quotes, flagging vague terms and contradictions.",
+      "step3Title": "3. Verify & Reply",
+      "step3Desc": "Lock scope baselines, generate client intake forms, and draft professional negotiation replies or change orders."
+    },
+    "features": {
+      "title": "Engineered for absolute honesty",
+      "subtitle": "Every capability built into BriefReady to eliminate scope creep and fabrication.",
+      "item1Title": "Evidence-backed brief",
+      "item1Desc": "Compiles structured project specs directly from verified source quotes.",
+      "item2Title": "Vague & contradiction detector",
+      "item2Desc": "Flags ambiguous terms and conflicting statements instantly.",
+      "item3Title": "Feasibility & reality alerts",
+      "item3Desc": "Evaluates timeline and budget realism against extracted scope.",
+      "item4Title": "Request risk score",
+      "item4Desc": "Multi-dimensional scoring of requirements, deadlines, and ownership gaps.",
+      "item5Title": "Negotiation drafts",
+      "item5Desc": "Generates firm or friendly reply variants anchored to your verified items.",
+      "item6Title": "Versioning & diffs",
+      "item6Desc": "Immutable SHA-256 snapshots and diff analysis for updated client briefs.",
+      "item7Title": "Baseline & scope check",
+      "item7Desc": "Locks project baselines and classifies incoming messages as In, Out, or Ambiguous.",
+      "item8Title": "Change orders",
+      "item8Desc": "Calculates itemized out-of-scope costs with taxes and deadlines on the server.",
+      "item9Title": "Client intake workflow",
+      "item9Desc": "Creates compressed URL fragment intake forms and merges answers back seamlessly.",
+      "item10Title": "File & thread input",
+      "item10Desc": "Parses PDFs, Word docs, TXT files, and chat exports with line-by-line highlighting.",
+      "item11Title": "Indic language support",
+      "item11Desc": "Full support for English, Hindi, Telugu, and Hinglish with correct matra tokenization.",
+      "item12Title": "Privacy modes",
+      "item12Desc": "Choose between Off, Best-effort PII masking, and No-AI local deterministic mode."
+    },
+    "honest": {
+      "title": "Honest by design",
+      "desc": "Quotes are verified in code against source characters. Nothing is fabricated, nothing leaves your browser without your explicit intent, and zero project data is stored on our servers.",
+      "cta": "Explore trust & verification guarantees"
+    },
+    "footer": {
+      "aiNotice": "AI Assistance Disclosure",
+      "copyright": "BriefReady · Calm evidence desk for messy client briefs."
+    }
   },
   "workspace": {
     "sidebar": {
@@ -120,7 +171,7 @@
       "sources": {
         "ai": "AI",
         "lexicon": "Lexicon",
-        "clientAnswer": "Client answer"
+        "clientAnswer": "Client answered"
       },
       "noQuote": "No matching quote in source text",
       "selectHint": "Click to highlight in original text",
@@ -448,5 +499,12 @@
       "subtitle": "Structured intake for incoming client requests.",
       "description": "This route is scaffolded and ready for the client intake workflow."
     }
+  },
+  "clientForm": {
+    "title": "Client Intake Form",
+    "subtitle": "Please answer the following project questions for your freelancer.",
+    "copyAnswers": "Copy my answers",
+    "copiedAnswers": "Answers copied to clipboard! Send this blob back to your freelancer.",
+    "emptyForm": "No valid intake form found in the link. Please check the URL with your freelancer."
   }
 }

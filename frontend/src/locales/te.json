@@ -70,14 +70,18 @@
     "subheadline": "ప్రతి అవసరం, ప్రమాదం మరియు బహిరంగ ప్రశ్న క్లయింట్ యొక్క ఖచ్చితమైన పదాలకు అనుసంధానించబడి ఉంటుంది—ఎప్పుడూ ఊహించబడదు, కల్పించబడదు.",
     "ctaWorkspace": "వర్క్‌స్పేస్ తెరవండి",
     "ctaTrust": "నమ్మక నివేదికను చూడండి",
+    "trustRow": "కోట్‌లు కోడ్‌లో ధృవీకరించబడతాయి. ఏదీ పంపబడదు. సర్వర్‌లో ఏదీ నిల్వ చేయబడదు.",
     "illustrationLabel": "ఉదాహరణ (చిత్రణ)",
     "illustrationTitle": "ఉదాహరణ ప్రివ్యూ — లైవ్ API అవుట్‌పుట్ కాదు",
     "illustrationInputLabel": "క్లయింట్ సందేశం",
     "illustrationInputSample": "వచ్చే నెల నాటికి బుకింగ్ పోర్టల్ కావాలి. ఫోన్లలో కూడా పని చేయాలి, బహుశా Stripe?",
     "illustrationOutputLabel": "నిర్మిత అంశాలు",
     "illustrationItem1": "బుకింగ్ పోర్టల్ వెబ్ యాప్",
-    "illustrationItem2": "లక్ష్య సమయం: వచ్చే నెల",
-    "illustrationItem3": "చెల్లింపు గేట్‌వే: Stripe"
+    "illustrationItem1Quote": "బుకింగ్ పోర్టల్ కావాలి",
+    "illustrationItem2": "చెల్లింపు గేట్‌వే: బహుశా Stripe?",
+    "illustrationItem2Quote": "బహుశా Stripe?",
+    "illustrationItem3": "బడ్జెట్ & యాజమాన్యం",
+    "illustrationItem3Quote": "మూల కోట్ కనుగొనబడలేదు"
   },
   "workspace": {
     "sidebar": {
