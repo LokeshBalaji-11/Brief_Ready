@@ -34,6 +34,8 @@ import { ChangeOrderTab } from '@/components/workspace/ChangeOrderTab';
 import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
 import { FeasibilityTab } from '@/components/workspace/FeasibilityTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
+import { HighlightedThread } from '@/components/workspace/HighlightedThread';
+import { InputSourcesPanel } from '@/components/workspace/InputSourcesPanel';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
 import { NegotiationTab } from '@/components/workspace/NegotiationTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
@@ -140,6 +142,8 @@ export function WorkspacePage() {
   const {
     state,
     setSourceText,
+    setInputMode,
+    setThreadMessages,
     setPrivacyMode,
     startAnalysis,
     setAnalysisSuccess,
@@ -205,15 +209,28 @@ export function WorkspacePage() {
     }
   }, [isNoAiMode, activeTabMeta.requiresAi]);
 
+  const isThreadInput = state.inputMode === 'thread' && state.threadMessages.length > 0;
+  const canAnalyze = isThreadInput
+    ? state.threadMessages.length > 0
+    : Boolean(state.sourceText.trim());
+
   const handleAnalyze = useCallback(async () => {
-    if (!state.sourceText.trim() || state.isLoading) return;
+    if (!canAnalyze || state.isLoading) return;
     startAnalysis();
     try {
-      const response = await api.analyze({
-        text: state.sourceText,
-        privacy_mode: state.privacyMode,
-        output_language: 'match_input',
-      });
+      const response = await api.analyze(
+        isThreadInput
+          ? {
+              thread: state.threadMessages as unknown as Record<string, unknown>[],
+              privacy_mode: state.privacyMode,
+              output_language: 'match_input',
+            }
+          : {
+              text: state.sourceText,
+              privacy_mode: state.privacyMode,
+              output_language: 'match_input',
+            },
+      );
       setAnalysisSuccess(response);
     } catch (err) {
       setAnalysisError(
@@ -228,6 +245,9 @@ export function WorkspacePage() {
       );
     }
   }, [
+    canAnalyze,
+    isThreadInput,
+    state.threadMessages,
     state.sourceText,
     state.privacyMode,
     state.isLoading,
@@ -372,7 +392,7 @@ export function WorkspacePage() {
                       type="button"
                       size="sm"
                       onClick={() => void handleAnalyze()}
-                      disabled={!state.sourceText.trim() || state.isLoading}
+                      disabled={!canAnalyze || state.isLoading}
                     >
                       <Play className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
@@ -394,26 +414,30 @@ export function WorkspacePage() {
               />
 
               {state.analysis ? (
-                <HighlightedText
-                  text={state.sourceText}
-                  activeSpans={state.activeSpans}
-                  lexiconItems={lexiconItems}
-                  activeKey={state.selectedItemId}
-                />
-              ) : (
-                <>
-                  <label htmlFor="workspace-original-text" className="sr-only">
-                    {t('workspace.panes.originalTextTitle')}
-                  </label>
-                  <textarea
-                    id="workspace-original-text"
-                    value={state.sourceText}
-                    onChange={(e) => setSourceText(e.target.value)}
-                    placeholder={t('workspace.panes.originalTextPlaceholder')}
-                    rows={10}
-                    className="min-h-[220px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[340px]"
+                isThreadInput ? (
+                  <HighlightedThread
+                    messages={state.threadMessages}
+                    activeSpans={state.activeSpans}
+                    activeKey={state.selectedItemId}
                   />
-                </>
+                ) : (
+                  <HighlightedText
+                    text={state.sourceText}
+                    activeSpans={state.activeSpans}
+                    lexiconItems={lexiconItems}
+                    activeKey={state.selectedItemId}
+                  />
+                )
+              ) : (
+                <InputSourcesPanel
+                  inputMode={state.inputMode}
+                  sourceText={state.sourceText}
+                  threadMessages={state.threadMessages}
+                  disabled={state.isLoading}
+                  onModeChange={setInputMode}
+                  onSourceTextChange={setSourceText}
+                  onThreadMessagesChange={setThreadMessages}
+                />
               )}
 
               {privacyPayload ? (
