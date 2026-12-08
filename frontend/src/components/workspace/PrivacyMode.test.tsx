@@ -52,11 +52,11 @@ describe('Privacy mode control & workspace integration', () => {
 
     // Deterministic tabs remain enabled
     expect(screen.getByRole('tab', { name: 'Items' })).toBeEnabled();
+    expect(screen.getByRole('tab', { name: 'Brief' })).toBeEnabled();
     expect(screen.getByRole('tab', { name: 'Versions' })).toBeEnabled();
 
     // AI-dependent tabs are disabled
     for (const tabName of [
-      'Brief',
       'Questions',
       'Feasibility',
       'Risk',

@@ -16,6 +16,7 @@ import {
   Play,
   Scale,
   Tag,
+  Trash2,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -27,6 +28,8 @@ import { PageTransition } from '@/components/shared/MotionShell';
 import { NotBuiltYet } from '@/components/shared/NotBuiltYet';
 import { SectionCard } from '@/components/shared/SectionCard';
 import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
+import { useToast } from '@/components/shared/Toast';
+import { BriefTab } from '@/components/workspace/BriefTab';
 import { ContradictionsTab } from '@/components/workspace/ContradictionsTab';
 import { HighlightedText } from '@/components/workspace/HighlightedText';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
@@ -38,6 +41,15 @@ import {
 import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { api, ApiError } from '@/lib/api';
 import {
   extractAnalysisItems,
@@ -46,7 +58,7 @@ import {
   extractLexiconItems,
 } from '@/lib/highlight';
 import { cn } from '@/lib/utils';
-import { useAnalysisStore } from '@/store/analysisStore';
+import { extractOriginalBrief, useAnalysisStore } from '@/store/analysisStore';
 
 type WorkspaceTabId =
   | 'items'
@@ -79,7 +91,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'items', labelKey: 'workspace.tabs.items', icon: ListChecks, requiresAi: false },
       { id: 'vagueTerms', labelKey: 'workspace.tabs.vagueTerms', icon: Tag, requiresAi: false },
       { id: 'contradictions', labelKey: 'workspace.tabs.contradictions', icon: Scale, requiresAi: false },
-      { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText, requiresAi: true },
+      { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText, requiresAi: false },
       { id: 'questions', labelKey: 'workspace.tabs.questions', icon: HelpCircle, requiresAi: true },
     ],
   },
@@ -116,6 +128,7 @@ const ALL_TABS = NAV_GROUPS.flatMap((g) => g.items);
 
 export function WorkspacePage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const {
     state,
     setSourceText,
@@ -123,11 +136,15 @@ export function WorkspacePage() {
     startAnalysis,
     setAnalysisSuccess,
     setAnalysisError,
+    updateBriefField,
+    resetBriefField,
     selectSpans,
     clearResult,
+    resetAnalysis,
   } = useAnalysisStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [leftPanePercent, setLeftPanePercent] = useState(44);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -140,6 +157,18 @@ export function WorkspacePage() {
   const lexiconItems = extractLexiconItems(state.analysis);
   const contradictions = extractContradictions(state.analysis);
   const droppedQuotesCount = extractDroppedQuotesCount(state.analysis);
+  const originalBrief = extractOriginalBrief(state.analysis);
+
+  const handleClearLocalData = () => {
+    try {
+      window.localStorage.clear();
+    } catch {
+      // Ignore localStorage access errors
+    }
+    resetAnalysis();
+    setClearDialogOpen(false);
+    showToast({ title: t('common.clearDataSuccess') });
+  };
 
   const tabCounts: Partial<Record<WorkspaceTabId, number>> = state.analysis
     ? {
@@ -373,6 +402,39 @@ export function WorkspacePage() {
                   {t('workspace.panes.emptyOriginalText')}
                 </p>
               ) : null}
+
+              <div className="mt-4 flex justify-end border-t border-border pt-3">
+                <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button type="button" variant="ghost" size="sm">
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('common.clearData')}</span>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent closeLabel={t('common.close')}>
+                    <DialogHeader>
+                      <DialogTitle>{t('common.clearDataConfirmTitle')}</DialogTitle>
+                      <DialogDescription>{t('common.clearDataConfirmBody')}</DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setClearDialogOpen(false)}
+                      >
+                        {t('common.cancel')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={handleClearLocalData}
+                      >
+                        {t('common.confirm')}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </SectionCard>
           </div>
 
@@ -503,6 +565,14 @@ export function WorkspacePage() {
                         onSelect={(item) =>
                           selectSpans(item.id, [item.span1, item.span2])
                         }
+                      />
+                    ) : activeTab === 'brief' ? (
+                      <BriefTab
+                        analysis={state.analysis}
+                        originalBrief={originalBrief}
+                        editedBrief={state.editedBrief}
+                        onUpdateField={updateBriefField}
+                        onResetField={resetBriefField}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
