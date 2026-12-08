@@ -261,3 +261,63 @@ export function segmentTextByAnnotations(
 
   return segments;
 }
+
+export interface ExtractedQuestion {
+  key: string;
+  item_id: string;
+  question: string;
+  priority: number;
+}
+
+function normalizePriority(value: unknown, fallback: number): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const lower = value.trim().toLowerCase();
+    if (lower === 'high') return 1;
+    if (lower === 'medium') return 2;
+    if (lower === 'low') return 3;
+    const parsed = Number(lower);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+}
+
+export function extractAnalysisQuestions(analysis: AnalyzeResponse | null): ExtractedQuestion[] {
+  if (!analysis || typeof analysis !== 'object') return [];
+  const raw = (analysis as Record<string, unknown>).questions;
+  if (!Array.isArray(raw)) return [];
+
+  const parsed: ExtractedQuestion[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const entry = raw[i];
+    if (!entry || typeof entry !== 'object') continue;
+    const r = entry as Record<string, unknown>;
+    const itemId = typeof r.item_id === 'string' ? r.item_id : '';
+    const questionText =
+      typeof r.question === 'string'
+        ? r.question
+        : typeof r.text === 'string'
+          ? r.text
+          : '';
+    if (!questionText) continue;
+
+    const priority = normalizePriority(r.priority, i + 1);
+    const key =
+      typeof r.id === 'string' && r.id.trim()
+        ? r.id
+        : itemId
+          ? `q-${itemId}-${i}`
+          : `q-${i}`;
+
+    parsed.push({
+      key,
+      item_id: itemId,
+      question: questionText,
+      priority,
+    });
+  }
+
+  return parsed.sort((a, b) => a.priority - b.priority);
+}

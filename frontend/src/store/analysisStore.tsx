@@ -45,12 +45,13 @@ interface PersistedSession {
   sourceText: string;
   analysis: AnalyzeResponse | null;
   editedBrief: Record<string, string>;
+  editedQuestions: Record<string, string>;
 }
 
 function loadSavedSession(): PersistedSession {
   try {
     const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return { sourceText: '', analysis: null, editedBrief: {} };
+    if (!raw) return { sourceText: '', analysis: null, editedBrief: {}, editedQuestions: {} };
     const parsed = JSON.parse(raw) as Partial<PersistedSession>;
     const sourceText = typeof parsed.sourceText === 'string' ? parsed.sourceText : '';
     const analysis =
@@ -61,9 +62,15 @@ function loadSavedSession(): PersistedSession {
         if (typeof v === 'string') editedBrief[k] = v;
       }
     }
-    return { sourceText, analysis, editedBrief };
+    const editedQuestions: Record<string, string> = {};
+    if (parsed.editedQuestions && typeof parsed.editedQuestions === 'object') {
+      for (const [k, v] of Object.entries(parsed.editedQuestions)) {
+        if (typeof v === 'string') editedQuestions[k] = v;
+      }
+    }
+    return { sourceText, analysis, editedBrief, editedQuestions };
   } catch {
-    return { sourceText: '', analysis: null, editedBrief: {} };
+    return { sourceText: '', analysis: null, editedBrief: {}, editedQuestions: {} };
   }
 }
 
@@ -89,6 +96,7 @@ export interface AnalysisState {
   privacyMode: PrivacyMode;
   analysis: AnalyzeResponse | null;
   editedBrief: Record<string, string>;
+  editedQuestions: Record<string, string>;
   isLoading: boolean;
   error: ApiError | null;
   selectedItemId: string | null;
@@ -103,6 +111,7 @@ type AnalysisAction =
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
   | { type: 'UPDATE_BRIEF_FIELD'; payload: { key: string; value: string } }
   | { type: 'RESET_BRIEF_FIELD'; payload: string }
+  | { type: 'UPDATE_QUESTION'; payload: { key: string; value: string } }
   | { type: 'SELECT_ITEM'; payload: string | null }
   | { type: 'SELECT_SPANS'; payload: { key: string | null; spans: QuoteSpan[] } }
   | { type: 'CLEAR_RESULT' }
@@ -120,6 +129,7 @@ function createInitialState(): AnalysisState {
     privacyMode: getSavedPrivacyMode(),
     analysis: session.analysis,
     editedBrief: fallbackBrief,
+    editedQuestions: session.editedQuestions,
     isLoading: false,
     error: null,
     selectedItemId: null,
@@ -134,6 +144,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         sourceText: action.payload,
         analysis: state.analysis,
         editedBrief: state.editedBrief,
+        editedQuestions: state.editedQuestions,
       });
       return { ...state, sourceText: action.payload };
     }
@@ -148,6 +159,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         sourceText: state.sourceText,
         analysis: action.payload,
         editedBrief: brief,
+        editedQuestions: {},
       });
       return {
         ...state,
@@ -155,6 +167,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         error: null,
         analysis: action.payload,
         editedBrief: brief,
+        editedQuestions: {},
         selectedItemId: null,
         activeSpans: [],
       };
@@ -167,6 +180,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         sourceText: state.sourceText,
         analysis: state.analysis,
         editedBrief: nextBrief,
+        editedQuestions: state.editedQuestions,
       });
       return { ...state, editedBrief: nextBrief };
     }
@@ -180,8 +194,22 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         sourceText: state.sourceText,
         analysis: state.analysis,
         editedBrief: nextBrief,
+        editedQuestions: state.editedQuestions,
       });
       return { ...state, editedBrief: nextBrief };
+    }
+    case 'UPDATE_QUESTION': {
+      const nextQuestions = {
+        ...state.editedQuestions,
+        [action.payload.key]: action.payload.value,
+      };
+      saveSession({
+        sourceText: state.sourceText,
+        analysis: state.analysis,
+        editedBrief: state.editedBrief,
+        editedQuestions: nextQuestions,
+      });
+      return { ...state, editedQuestions: nextQuestions };
     }
     case 'SELECT_ITEM':
       return { ...state, selectedItemId: action.payload };
@@ -196,11 +224,13 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         sourceText: state.sourceText,
         analysis: null,
         editedBrief: {},
+        editedQuestions: {},
       });
       return {
         ...state,
         analysis: null,
         editedBrief: {},
+        editedQuestions: {},
         error: null,
         selectedItemId: null,
         activeSpans: [],
@@ -213,6 +243,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         privacyMode: 'off',
         analysis: null,
         editedBrief: {},
+        editedQuestions: {},
         isLoading: false,
         error: null,
         selectedItemId: null,
@@ -232,6 +263,7 @@ interface AnalysisContextValue {
   setAnalysisError: (error: ApiError) => void;
   updateBriefField: (key: string, value: string) => void;
   resetBriefField: (key: string) => void;
+  updateQuestion: (key: string, value: string) => void;
   selectItem: (id: string | null) => void;
   selectSpans: (key: string | null, spans: QuoteSpan[]) => void;
   clearResult: () => void;
@@ -254,6 +286,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       updateBriefField: (key, value) =>
         dispatch({ type: 'UPDATE_BRIEF_FIELD', payload: { key, value } }),
       resetBriefField: (key) => dispatch({ type: 'RESET_BRIEF_FIELD', payload: key }),
+      updateQuestion: (key, value) =>
+        dispatch({ type: 'UPDATE_QUESTION', payload: { key, value } }),
       selectItem: (id) => dispatch({ type: 'SELECT_ITEM', payload: id }),
       selectSpans: (key, spans) =>
         dispatch({ type: 'SELECT_SPANS', payload: { key, spans } }),
