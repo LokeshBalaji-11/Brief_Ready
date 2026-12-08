@@ -12,24 +12,30 @@ import {
   MessageSquareReply,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Play,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslation } from 'react-i18next';
 import { CopyButton } from '@/components/shared/CopyButton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { PageTransition } from '@/components/shared/MotionShell';
 import { NotBuiltYet } from '@/components/shared/NotBuiltYet';
 import { SectionCard } from '@/components/shared/SectionCard';
 import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
+import { HighlightedText } from '@/components/workspace/HighlightedText';
+import { ItemsTab } from '@/components/workspace/ItemsTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
 import {
   extractPrivacyPayload,
   PrivacySummary,
 } from '@/components/workspace/PrivacySummary';
+import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
+import { extractAnalysisItems, extractDroppedQuotesCount } from '@/lib/highlight';
 import { cn } from '@/lib/utils';
 import { useAnalysisStore } from '@/store/analysisStore';
 
@@ -104,6 +110,8 @@ export function WorkspacePage() {
     startAnalysis,
     setAnalysisSuccess,
     setAnalysisError,
+    selectItem,
+    clearResult,
   } = useAnalysisStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -115,6 +123,9 @@ export function WorkspacePage() {
   const privacyPayload = state.analysis
     ? extractPrivacyPayload((state.analysis as Record<string, unknown>).privacy)
     : null;
+  const extractedItems = extractAnalysisItems(state.analysis);
+  const droppedQuotesCount = extractDroppedQuotesCount(state.analysis);
+  const selectedItem = extractedItems.find((item) => item.id === state.selectedItemId) ?? null;
 
   useEffect(() => {
     if (isNoAiMode && activeTabMeta.requiresAi) {
@@ -279,19 +290,26 @@ export function WorkspacePage() {
               actions={
                 <div className="flex items-center gap-2">
                   {state.sourceText ? <CopyButton value={state.sourceText} /> : null}
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => void handleAnalyze()}
-                    disabled={!state.sourceText.trim() || state.isLoading}
-                  >
-                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {state.isLoading
-                        ? t('workspace.actions.analyzing')
-                        : t('workspace.actions.analyze')}
-                    </span>
-                  </Button>
+                  {state.analysis ? (
+                    <Button type="button" variant="secondary" size="sm" onClick={clearResult}>
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('workspace.actions.editInput')}</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => void handleAnalyze()}
+                      disabled={!state.sourceText.trim() || state.isLoading}
+                    >
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {state.isLoading
+                          ? t('workspace.actions.analyzing')
+                          : t('workspace.actions.analyze')}
+                      </span>
+                    </Button>
+                  )}
                 </div>
               }
               className="flex h-full flex-col"
@@ -303,17 +321,27 @@ export function WorkspacePage() {
                 className="mb-4"
               />
 
-              <label htmlFor="workspace-original-text" className="sr-only">
-                {t('workspace.panes.originalTextTitle')}
-              </label>
-              <textarea
-                id="workspace-original-text"
-                value={state.sourceText}
-                onChange={(e) => setSourceText(e.target.value)}
-                placeholder={t('workspace.panes.originalTextPlaceholder')}
-                rows={10}
-                className="min-h-[220px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[340px]"
-              />
+              {state.analysis ? (
+                <HighlightedText
+                  text={state.sourceText}
+                  activeQuote={selectedItem?.quote ?? null}
+                  activeKey={state.selectedItemId}
+                />
+              ) : (
+                <>
+                  <label htmlFor="workspace-original-text" className="sr-only">
+                    {t('workspace.panes.originalTextTitle')}
+                  </label>
+                  <textarea
+                    id="workspace-original-text"
+                    value={state.sourceText}
+                    onChange={(e) => setSourceText(e.target.value)}
+                    placeholder={t('workspace.panes.originalTextPlaceholder')}
+                    rows={10}
+                    className="min-h-[220px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[340px]"
+                  />
+                </>
+              )}
 
               {privacyPayload ? (
                 <PrivacySummary privacy={privacyPayload} className="mt-3" />
@@ -406,7 +434,28 @@ export function WorkspacePage() {
                     transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                     className="flex-1"
                   >
-                    <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
+                    {activeTab === 'items' ? (
+                      state.analysis ? (
+                        <div className="space-y-5">
+                          <VerificationCard
+                            validatedCount={extractedItems.length}
+                            droppedCount={droppedQuotesCount}
+                          />
+                          <ItemsTab
+                            items={extractedItems}
+                            selectedItemId={state.selectedItemId}
+                            onSelectItem={selectItem}
+                          />
+                        </div>
+                      ) : (
+                        <EmptyState
+                          title={t('empty.workspaceTitle')}
+                          description={t('empty.workspaceBody')}
+                        />
+                      )
+                    ) : (
+                      <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
+                    )}
                   </m.div>
                 </AnimatePresence>
               )}

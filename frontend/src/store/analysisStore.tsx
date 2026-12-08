@@ -39,6 +39,7 @@ type AnalysisAction =
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
   | { type: 'SELECT_ITEM'; payload: string | null }
+  | { type: 'CLEAR_RESULT' }
   | { type: 'RESET' };
 
 function createInitialState(): AnalysisState {
@@ -67,6 +68,8 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       return { ...state, isLoading: false, error: action.payload };
     case 'SELECT_ITEM':
       return { ...state, selectedItemId: action.payload };
+    case 'CLEAR_RESULT':
+      return { ...state, analysis: null, error: null, selectedItemId: null };
     case 'RESET':
       savePrivacyMode('off');
       return {
@@ -90,6 +93,7 @@ interface AnalysisContextValue {
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
   setAnalysisError: (error: ApiError) => void;
   selectItem: (id: string | null) => void;
+  clearResult: () => void;
   resetAnalysis: () => void;
 }
 
@@ -107,6 +111,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       setAnalysisSuccess: (analysis) => dispatch({ type: 'ANALYSIS_SUCCESS', payload: analysis }),
       setAnalysisError: (error) => dispatch({ type: 'ANALYSIS_ERROR', payload: error }),
       selectItem: (id) => dispatch({ type: 'SELECT_ITEM', payload: id }),
+      clearResult: () => dispatch({ type: 'CLEAR_RESULT' }),
       resetAnalysis: () => dispatch({ type: 'RESET' }),
     }),
     [state],
