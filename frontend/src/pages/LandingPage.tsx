@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import * as m from 'motion/react-m';
 import { PageTransition } from '@/components/shared/MotionShell';
-import { StateBadge } from '@/components/shared/StateBadge';
+import { GlowingPinkTree } from '@/components/landing/GlowingPinkTree';
 import { Button } from '@/components/ui/button';
 
 export function LandingPage() {
@@ -44,15 +44,15 @@ export function LandingPage() {
 
   return (
     <PageTransition>
-      <div className="relative overflow-hidden">
-        {/* Subtle CSS-only ambient background */}
+      <div className="relative overflow-hidden bg-canvas">
+        {/* Deep obsidian hero backdrop with luminous neon-pink centerpiece aura */}
         <div
           aria-hidden="true"
-          className="ambient-orb pointer-events-none absolute -top-24 right-[-10%] h-80 w-80 rounded-full bg-accent/10 blur-3xl"
+          className="ambient-orb pointer-events-none absolute -top-28 right-[-8%] h-[420px] w-[420px] rounded-full bg-pink-500/20 blur-[110px]"
         />
         <div
           aria-hidden="true"
-          className="ambient-orb-slow pointer-events-none absolute top-36 -left-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl"
+          className="ambient-orb-slow pointer-events-none absolute top-28 -left-24 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-[100px]"
         />
 
         {/* Existing Landing Hero */}
@@ -71,82 +71,29 @@ export function LandingPage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button asChild size="lg">
+                <Button
+                  asChild
+                  size="lg"
+                  className="neon-pink-glow rounded-full px-7 transition-all duration-300 hover:scale-[1.02]"
+                >
                   <Link to="/workspace">
                     <span>{t('landing.ctaWorkspace')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
-                <Button asChild variant="secondary" size="lg">
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="lg"
+                  className="rounded-full px-6 transition-all duration-300 dark:border-white/[0.16] dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
+                >
                   <Link to="/trust">{t('landing.ctaTrust')}</Link>
                 </Button>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <aside
-                aria-label={t('landing.illustrationLabel')}
-                className="rounded-xl border border-border bg-surface p-5 shadow-card sm:p-6"
-              >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-                  <span className="rounded-sm bg-subtle px-2 py-0.5 text-caption font-medium text-ink-secondary">
-                    {t('landing.illustrationLabel')}
-                  </span>
-                  <span className="text-caption text-ink-muted">
-                    {t('landing.illustrationTitle')}
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="rounded-md border border-border bg-subtle/60 p-3.5">
-                    <p className="mb-1 text-caption font-medium text-ink-muted">
-                      {t('landing.illustrationInputLabel')}
-                    </p>
-                    <p className="text-body-sm text-ink-primary">
-                      “{t('landing.illustrationInputSample')}”
-                    </p>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <p className="text-caption font-medium text-ink-muted">
-                      {t('landing.illustrationOutputLabel')}
-                    </p>
-                    <div className="space-y-1 rounded-md border border-border bg-surface px-3.5 py-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-body-sm font-medium text-ink-primary">
-                          {t('landing.illustrationItem1')}
-                        </span>
-                        <StateBadge state="confirmed" />
-                      </div>
-                      <p className="text-caption text-ink-muted">
-                        “{t('landing.illustrationItem1Quote')}”
-                      </p>
-                    </div>
-                    <div className="space-y-1 rounded-md border border-border bg-surface px-3.5 py-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-body-sm font-medium text-ink-primary">
-                          {t('landing.illustrationItem2')}
-                        </span>
-                        <StateBadge state="unclear" />
-                      </div>
-                      <p className="text-caption text-ink-muted">
-                        “{t('landing.illustrationItem2Quote')}”
-                      </p>
-                    </div>
-                    <div className="space-y-1 rounded-md border border-border bg-surface px-3.5 py-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-body-sm font-medium text-ink-primary">
-                          {t('landing.illustrationItem3')}
-                        </span>
-                        <StateBadge state="missing" />
-                      </div>
-                      <p className="text-caption text-ink-muted">
-                        {t('landing.illustrationItem3Quote')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </aside>
+            <div className="relative lg:col-span-5">
+              <GlowingPinkTree />
             </div>
           </div>
 
@@ -178,7 +125,7 @@ export function LandingPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-50px' }}
                     transition={{ duration: 0.32, delay: idx * 0.08 }}
-                    className="relative rounded-xl border border-border bg-surface p-6 shadow-card space-y-4"
+                    className="glass-panel relative rounded-2xl p-6 shadow-card space-y-4 transition-transform duration-300 hover:-translate-y-0.5"
                   >
                     <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-soft text-accent">
                       <Icon className="h-6 w-6" aria-hidden="true" />
@@ -209,7 +156,7 @@ export function LandingPage() {
                 const Icon = feature.icon;
                 const animateCard = idx < 8;
                 const cardClass =
-                  'rounded-xl border border-border bg-surface p-6 shadow-card hover:border-accent/40 transition-colors space-y-3';
+                  'glass-panel rounded-2xl p-6 shadow-card hover:border-pink-400/40 transition-all duration-300 space-y-3';
                 const inner = (
                   <>
                     <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-subtle text-accent">

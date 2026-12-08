@@ -37,6 +37,7 @@ import { HighlightedText } from '@/components/workspace/HighlightedText';
 import { HighlightedThread } from '@/components/workspace/HighlightedThread';
 import { InputSourcesPanel } from '@/components/workspace/InputSourcesPanel';
 import { ItemsTab } from '@/components/workspace/ItemsTab';
+import { IntakeTab } from '@/components/workspace/IntakeTab';
 import { NegotiationTab } from '@/components/workspace/NegotiationTab';
 import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
 import {
@@ -291,16 +292,25 @@ export function WorkspacePage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-7xl flex-col lg:flex-row">
-        {/* Slim grouped sidebar */}
-        <aside
-          aria-label={t('workspace.sidebar.navigationAria')}
-          className={cn(
-            'shrink-0 border-b border-border bg-surface/70 transition-[width] duration-200 lg:border-b-0 lg:border-r',
-            sidebarOpen ? 'lg:w-56' : 'lg:w-14',
-          )}
-        >
-          <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
+      <div className="pink-mesh-bg relative min-h-[calc(100vh-4.5rem)] overflow-x-clip">
+        <div
+          aria-hidden="true"
+          className="ambient-orb pointer-events-none absolute -top-16 left-1/4 h-72 w-72 rounded-full bg-pink-500/20 blur-[100px]"
+        />
+        <div
+          aria-hidden="true"
+          className="ambient-orb-slow pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-[110px]"
+        />
+        <div className="relative mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-7xl flex-col gap-4 px-2 py-4 sm:px-4 lg:flex-row lg:gap-4 lg:px-6 lg:py-6">
+          {/* Floating translucent grouped sidebar */}
+          <aside
+            aria-label={t('workspace.sidebar.navigationAria')}
+            className={cn(
+              'glass-panel shrink-0 rounded-2xl transition-[width] duration-300 ease-out lg:self-start',
+              sidebarOpen ? 'lg:w-56' : 'lg:w-14',
+            )}
+          >
+            <div className="flex items-center justify-between border-b border-border/70 px-3 py-2.5 dark:border-white/[0.1]">
             {sidebarOpen ? (
               <span className="text-caption font-semibold uppercase tracking-wider text-ink-muted">
                 {t('nav.workspace')}
@@ -349,12 +359,12 @@ export function WorkspacePage() {
                           : t(item.labelKey)
                       }
                       className={cn(
-                        'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body-sm font-medium transition-colors whitespace-nowrap lg:w-full',
+                        'flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-body-sm font-medium transition-all duration-200 whitespace-nowrap lg:w-full',
                         isDisabled
                           ? 'cursor-not-allowed opacity-45 text-ink-muted'
                           : isActive
-                            ? 'bg-accent-soft text-accent'
-                            : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
+                            ? 'bg-accent-soft text-accent dark:bg-white/[0.14] dark:text-white'
+                            : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary dark:hover:bg-white/[0.06]',
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -367,11 +377,11 @@ export function WorkspacePage() {
           </nav>
         </aside>
 
-        {/* Resizable two-pane workspace */}
-        <div
-          ref={splitContainerRef}
-          className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-0 lg:p-6"
-        >
+          {/* Resizable two-pane workspace */}
+          <div
+            ref={splitContainerRef}
+            className="flex min-w-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-0"
+          >
           {/* Left pane: Privacy mode control + Original text */}
           <div
             style={{ '--left-pane': `${leftPanePercent}%` } as React.CSSProperties}
@@ -686,6 +696,8 @@ export function WorkspacePage() {
                         onResult={setChangeOrderResult}
                         onFreeze={freezeChangeOrder}
                       />
+                    ) : activeTab === 'intake' ? (
+                      <IntakeTab />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
                     )}
@@ -694,6 +706,7 @@ export function WorkspacePage() {
               )}
             </SectionCard>
           </div>
+        </div>
         </div>
       </div>
     </PageTransition>
