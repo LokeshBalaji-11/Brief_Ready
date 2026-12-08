@@ -43,6 +43,7 @@ import {
 import { QuestionsTab } from '@/components/workspace/QuestionsTab';
 import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
+import { VersionsTab } from '@/components/workspace/VersionsTab';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -609,6 +610,17 @@ export function WorkspacePage() {
                         privacyMode={state.privacyMode}
                         result={state.negotiateResult}
                         onResult={setNegotiateResult}
+                      />
+                    ) : activeTab === 'versions' ? (
+                      <VersionsTab
+                        sourceText={state.sourceText}
+                        analysis={state.analysis}
+                        editedBrief={state.editedBrief}
+                        privacyMode={state.privacyMode}
+                        onAnalysisUpdated={(newText, newAnalysis) => {
+                          setSourceText(newText);
+                          setAnalysisSuccess(newAnalysis);
+                        }}
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
