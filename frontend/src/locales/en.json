@@ -283,15 +283,34 @@
   "routes": {
     "trust": {
       "title": "Trust & Verification",
-      "subtitle": "Transparent evidence guarantees and system health.",
-      "description": "This page will display live verification metrics and trust report details from the backend API."
+      "subtitle": "Transparent evidence guarantees and evaluation metrics.",
+      "description": "Live evaluation results returned by the backend trust report endpoint.",
+      "noEvalTitle": "No evaluation has been run yet",
+      "noEvalBody": "Run the backend evaluation suite to populate verified-quote rates, state counts, and per-language results.",
+      "dateLabel": "Evaluation date",
+      "modelLabel": "Model",
+      "verifiedRateLabel": "Verified-quote rate",
+      "droppedItemsLabel": "Dropped items",
+      "stateCountsTitle": "Counts per state",
+      "perLanguageTitle": "Per-language results",
+      "rawReportTitle": "Raw report"
     },
     "privacy": {
       "title": "Privacy & Local Storage",
-      "subtitle": "Your browser holds only minimal preferences.",
-      "description": "BriefReady stores only UI preferences (language and theme) in localStorage. You can clear all local data at any time.",
+      "subtitle": "Nothing is stored on the server; your browser holds only local data.",
+      "description": "Learn what is stored where, how the privacy modes work, masking limits, and how to clear local data.",
+      "storageTitle": "What is stored where",
+      "storageServerLabel": "Server storage",
+      "storageServerBody": "Nothing is persisted on the BriefReady server. Requests are processed in memory and returned directly to your browser.",
+      "storageBrowserLabel": "Browser localStorage only",
+      "storageBrowserBody": "Only your UI preferences (language, theme, privacy mode), active workspace edits, and immutable SHA-256 snapshots are stored locally in your browser's localStorage.",
+      "modesTitle": "Privacy modes",
+      "maskingLimitsTitle": "Masking limits",
+      "maskingLimitsBody": "Personal-detail masking uses pattern-based rules and is strictly best-effort. It can miss names, custom handles, context-specific identifiers, or indirect personal details. Use No-AI mode whenever sensitive text must never leave your local checks.",
+      "howToClearTitle": "How to clear local data",
+      "howToClearBody": "Use the button below (or the Clear all local data control in the Workspace) to immediately remove all saved preferences, session edits, and snapshots from localStorage.",
       "localStorageTitle": "Local browser storage",
-      "localStorageBody": "Clearing local data resets your theme and language to defaults and clears any locally cached workspace state."
+      "localStorageBody": "Clearing local data resets your theme, language, and privacy mode to defaults and removes all saved workspace data."
     },
     "clientForm": {
       "title": "Client Intake Form",
