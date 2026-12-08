@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import get_settings, Settings
 from app.services.llm.base import LLM_INVALID_OUTPUT, LLM_TIMEOUT, LLM_UNAVAILABLE
-from app.services.llm.anthropic_client import AnthropicClient
+from app.services.llm.anthropic_client import AnthropicClient, OmniRouteClient
 from app.services.extraction import extract_requirements
 from app.services.export_markdown import export_markdown
 from app.services.export_pdf import export_pdf
@@ -167,6 +167,17 @@ class IntakeMergeRequest(BaseModel):
     items: list[dict[str, Any]] = Field(default_factory=list)
     answers: list[IntakeAnswerItem] = Field(default_factory=list)
 
+def create_llm_client(settings: Settings) -> OmniRouteClient:
+    api_key = settings.resolved_llm_api_key
+    if not api_key:
+        raise LLM_UNAVAILABLE("OmniRoute API key is not configured (set OMNIROUTE_API_KEY)")
+    return AnthropicClient(
+        api_key=api_key,
+        model=settings.omniroute_model,
+        base_url=settings.omniroute_base_url,
+    )
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title=settings.api_title, version="0.1.0")
@@ -308,7 +319,7 @@ def create_app() -> FastAPI:
     @app.get("/api/health", dependencies=[Depends(rate_limiter)])
     async def health_check() -> dict[str, Any]:
         settings = get_settings()
-        llm_configured = bool(settings.anthropic_api_key and settings.anthropic_api_key.strip())
+        llm_configured = bool(settings.resolved_llm_api_key)
         return {
             "status": "healthy",
             "llm_configured": llm_configured,
@@ -332,12 +343,7 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=422, detail="Either text or thread must be provided.")
 
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await extract_requirements(
             client=client,
@@ -351,12 +357,7 @@ def create_app() -> FastAPI:
     @app.post("/api/feasibility", dependencies=[Depends(rate_limiter)])
     async def evaluate_feasibility_endpoint(body: FeasibilityRequest) -> dict[str, Any]:
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await extract_feasibility_signals(
             client=client,
@@ -381,12 +382,7 @@ def create_app() -> FastAPI:
     @app.post("/api/negotiate", dependencies=[Depends(rate_limiter)])
     async def evaluate_negotiate_endpoint(body: NegotiateRequest) -> dict[str, Any]:
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await generate_negotiation_variants(
             client=client,
@@ -415,12 +411,7 @@ def create_app() -> FastAPI:
     @app.post("/api/scope/classify", dependencies=[Depends(rate_limiter)])
     async def scope_classify_endpoint(body: ScopeClassifyRequest) -> dict[str, Any]:
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await classify_scope_drift(
             client=client,
@@ -433,12 +424,7 @@ def create_app() -> FastAPI:
     @app.post("/api/change-order", dependencies=[Depends(rate_limiter)])
     async def change_order_endpoint(body: ChangeOrderRequest) -> dict[str, Any]:
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await generate_change_order(
             client=client,
@@ -455,12 +441,7 @@ def create_app() -> FastAPI:
     @app.post("/api/intake/form", dependencies=[Depends(rate_limiter)])
     async def intake_form_endpoint(body: IntakeFormRequest) -> dict[str, Any]:
         settings = get_settings()
-        client = None
-        if body.privacy_mode != "no_ai":
-            if settings.anthropic_api_key:
-                client = AnthropicClient(api_key=settings.anthropic_api_key)
-            else:
-                raise LLM_UNAVAILABLE("Anthropic API key is not configured")
+        client = create_llm_client(settings) if body.privacy_mode != "no_ai" else None
 
         result = await generate_intake_form(
             client=client,
