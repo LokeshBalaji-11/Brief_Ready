@@ -92,6 +92,7 @@ function clearSavedSession(): void {
   try {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
     window.localStorage.removeItem(PRIVACY_MODE_STORAGE_KEY);
+    window.localStorage.removeItem('briefready.snapshots');
   } catch {
     // Ignore localStorage access errors
   }

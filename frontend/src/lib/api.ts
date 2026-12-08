@@ -169,6 +169,8 @@ export type ChangeOrderRequest = paths['/api/change-order']['post']['requestBody
 export type ChangeOrderResponse = paths['/api/change-order']['post']['responses']['200']['content']['application/json'];
 export type IntakeFormRequest = paths['/api/intake/form']['post']['requestBody']['content']['application/json'];
 export type IntakeFormResponse = paths['/api/intake/form']['post']['responses']['200']['content']['application/json'];
+export type DiffRequest = paths['/api/diff']['post']['requestBody']['content']['application/json'];
+export type DiffResponse = paths['/api/diff']['post']['responses']['200']['content']['application/json'];
 export type ExportRequest = paths['/api/export/markdown']['post']['requestBody']['content']['application/json'];
 
 async function apiExport(
@@ -250,6 +252,11 @@ export const api = {
     }),
   intakeForm: (payload: IntakeFormRequest) =>
     apiRequest<IntakeFormResponse>('/api/intake/form', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  diff: (payload: DiffRequest) =>
+    apiRequest<DiffResponse>('/api/diff', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
