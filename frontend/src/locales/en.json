@@ -182,6 +182,32 @@
       "emptyTitle": "No questions generated",
       "emptyBody": "Run an analysis on unclear or missing items to draft follow-up questions."
     },
+    "feasibility": {
+      "title": "Feasibility Check",
+      "subtitle": "Deterministic effort and budget rules evaluated from API-extracted signals.",
+      "hourlyRateLabel": "Hourly rate (default: 1000)",
+      "weeklyHoursLabel": "Weekly hours (default: 40)",
+      "currencyLabel": "Currency (default: INR)",
+      "run": "Run",
+      "running": "Running",
+      "insufficientTitle": "Insufficient data",
+      "insufficientBody": "The following required details could not be verified from the brief:",
+      "alertsTitle": "Feasibility alerts",
+      "noAlerts": "No feasibility alerts raised.",
+      "evidenceLabel": "Highlight evidence",
+      "budgetEvidence": "Budget quote",
+      "deadlineEvidence": "Deadline quote",
+      "hoursRangeLabel": "Estimated hours",
+      "costRangeLabel": "Estimated cost",
+      "disclaimerLabel": "Heuristic disclaimer",
+      "severity": {
+        "error": "Critical",
+        "warning": "Warning",
+        "info": "Note"
+      },
+      "emptyTitle": "No feasibility check run yet",
+      "emptyBody": "Enter your brief text, adjust rate or hours if needed, and click Run."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
