@@ -181,6 +181,22 @@
   animation: ambient-drift 12s ease-in-out infinite;
 }
 
+@keyframes ambient-drift-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-14px, 14px, 0) scale(1.05);
+    opacity: 0.55;
+  }
+}
+
+.ambient-orb-slow {
+  animation: ambient-drift-reverse 16s ease-in-out infinite;
+}
+
 @keyframes quote-sweep {
   0% {
     transform: translateX(-100%);
@@ -214,6 +230,7 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer::after,
   .ambient-orb,
+  .ambient-orb-slow,
   .quote-highlight-sweep::after {
     animation: none;
   }
