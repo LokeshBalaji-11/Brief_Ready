@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useReducer, type ReactNode } from '
 import type {
   AnalyzeResponse,
   ApiError,
+  ChangeOrderResponse,
   FeasibilityResponse,
   NegotiateResponse,
   PrivacyMode,
@@ -14,6 +15,7 @@ export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
 export const SESSION_STORAGE_KEY = 'briefready.session';
 export const BASELINE_STORAGE_KEY = 'briefready.baseline';
 export const SCOPE_DECISIONS_STORAGE_KEY = 'briefready.scopeDecisions';
+export const CHANGE_ORDER_STORAGE_KEY = 'briefready.changeOrder';
 
 export interface LockedBaseline {
   hash: string;
@@ -141,6 +143,38 @@ function saveBaseline(baseline: LockedBaseline | null): void {
   }
 }
 
+interface PersistedChangeOrder {
+  result: ChangeOrderResponse | null;
+  frozen: boolean;
+}
+
+function loadSavedChangeOrder(): PersistedChangeOrder {
+  try {
+    const raw = window.localStorage.getItem(CHANGE_ORDER_STORAGE_KEY);
+    if (!raw) return { result: null, frozen: false };
+    const parsed = JSON.parse(raw) as Partial<PersistedChangeOrder>;
+    const result =
+      parsed.result && typeof parsed.result === 'object' ? parsed.result : null;
+    const frozen = Boolean(parsed.frozen && result);
+    return { result, frozen };
+  } catch {
+    // Ignore localStorage access errors
+  }
+  return { result: null, frozen: false };
+}
+
+function saveChangeOrderState(data: PersistedChangeOrder): void {
+  try {
+    if (!data.result) {
+      window.localStorage.removeItem(CHANGE_ORDER_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(CHANGE_ORDER_STORAGE_KEY, JSON.stringify(data));
+    }
+  } catch {
+    // Ignore localStorage access errors
+  }
+}
+
 function clearSavedSession(): void {
   try {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -148,6 +182,7 @@ function clearSavedSession(): void {
     window.localStorage.removeItem('briefready.snapshots');
     window.localStorage.removeItem(BASELINE_STORAGE_KEY);
     window.localStorage.removeItem(SCOPE_DECISIONS_STORAGE_KEY);
+    window.localStorage.removeItem(CHANGE_ORDER_STORAGE_KEY);
   } catch {
     // Ignore localStorage access errors
   }
@@ -163,6 +198,8 @@ export interface AnalysisState {
   lockedBaseline: LockedBaseline | null;
   scopeResult: ScopeClassifyResponse | null;
   changeOrderDraftItems: ChangeOrderDraftItem[];
+  changeOrderResult: ChangeOrderResponse | null;
+  changeOrderFrozen: boolean;
   editedBrief: Record<string, string>;
   editedQuestions: Record<string, string>;
   isLoading: boolean;
@@ -183,6 +220,10 @@ type AnalysisAction =
   | { type: 'SET_LOCKED_BASELINE'; payload: LockedBaseline | null }
   | { type: 'SET_SCOPE_RESULT'; payload: ScopeClassifyResponse | null }
   | { type: 'ADD_CHANGE_ORDER_DRAFT_ITEM'; payload: ChangeOrderDraftItem }
+  | { type: 'UPDATE_CHANGE_ORDER_DRAFT_ITEM'; payload: { id: string; patch: Partial<Omit<ChangeOrderDraftItem, 'id'>> } }
+  | { type: 'REMOVE_CHANGE_ORDER_DRAFT_ITEM'; payload: string }
+  | { type: 'SET_CHANGE_ORDER_RESULT'; payload: ChangeOrderResponse | null }
+  | { type: 'FREEZE_CHANGE_ORDER' }
   | { type: 'UPDATE_BRIEF_FIELD'; payload: { key: string; value: string } }
   | { type: 'RESET_BRIEF_FIELD'; payload: string }
   | { type: 'UPDATE_QUESTION'; payload: { key: string; value: string } }
@@ -193,6 +234,7 @@ type AnalysisAction =
 
 function createInitialState(): AnalysisState {
   const session = loadSavedSession();
+  const savedChangeOrder = loadSavedChangeOrder();
   const fallbackBrief =
     Object.keys(session.editedBrief).length > 0
       ? session.editedBrief
@@ -208,6 +250,8 @@ function createInitialState(): AnalysisState {
     lockedBaseline: loadSavedBaseline(),
     scopeResult: null,
     changeOrderDraftItems: [],
+    changeOrderResult: savedChangeOrder.result,
+    changeOrderFrozen: savedChangeOrder.frozen,
     editedBrief: fallbackBrief,
     editedQuestions: session.editedQuestions,
     isLoading: false,
@@ -265,10 +309,47 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       return { ...state, lockedBaseline: action.payload };
     case 'SET_SCOPE_RESULT':
       return { ...state, scopeResult: action.payload };
-    case 'ADD_CHANGE_ORDER_DRAFT_ITEM':
+    case 'ADD_CHANGE_ORDER_DRAFT_ITEM': {
+      if (state.changeOrderFrozen) return state;
+      const exists = state.changeOrderDraftItems.some(
+        (item) => item.description === action.payload.description,
+      );
+      if (exists) return state;
       return {
         ...state,
         changeOrderDraftItems: [...state.changeOrderDraftItems, action.payload],
+      };
+    }
+    case 'UPDATE_CHANGE_ORDER_DRAFT_ITEM':
+      if (state.changeOrderFrozen) return state;
+      return {
+        ...state,
+        changeOrderDraftItems: state.changeOrderDraftItems.map((item) =>
+          item.id === action.payload.id ? { ...item, ...action.payload.patch } : item,
+        ),
+      };
+    case 'REMOVE_CHANGE_ORDER_DRAFT_ITEM':
+      if (state.changeOrderFrozen) return state;
+      return {
+        ...state,
+        changeOrderDraftItems: state.changeOrderDraftItems.filter(
+          (item) => item.id !== action.payload,
+        ),
+      };
+    case 'SET_CHANGE_ORDER_RESULT':
+      if (state.changeOrderFrozen) return state;
+      saveChangeOrderState({ result: action.payload, frozen: false });
+      return {
+        ...state,
+        changeOrderResult: action.payload,
+        changeOrderFrozen: false,
+      };
+    case 'FREEZE_CHANGE_ORDER':
+      if (!state.changeOrderResult) return state;
+      saveChangeOrderState({ result: state.changeOrderResult, frozen: true });
+      return {
+        ...state,
+        changeOrderFrozen: true,
       };
     case 'UPDATE_BRIEF_FIELD': {
       const nextBrief = { ...state.editedBrief, [action.payload.key]: action.payload.value };
@@ -347,6 +428,8 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         lockedBaseline: null,
         scopeResult: null,
         changeOrderDraftItems: [],
+        changeOrderResult: null,
+        changeOrderFrozen: false,
         editedBrief: {},
         editedQuestions: {},
         isLoading: false,
@@ -372,6 +455,10 @@ interface AnalysisContextValue {
   setLockedBaseline: (baseline: LockedBaseline | null) => void;
   setScopeResult: (result: ScopeClassifyResponse | null) => void;
   addChangeOrderDraftItem: (item: ChangeOrderDraftItem) => void;
+  updateChangeOrderDraftItem: (id: string, patch: Partial<Omit<ChangeOrderDraftItem, 'id'>>) => void;
+  removeChangeOrderDraftItem: (id: string) => void;
+  setChangeOrderResult: (result: ChangeOrderResponse | null) => void;
+  freezeChangeOrder: () => void;
   updateBriefField: (key: string, value: string) => void;
   resetBriefField: (key: string) => void;
   updateQuestion: (key: string, value: string) => void;
@@ -406,6 +493,13 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'SET_SCOPE_RESULT', payload: result }),
       addChangeOrderDraftItem: (item) =>
         dispatch({ type: 'ADD_CHANGE_ORDER_DRAFT_ITEM', payload: item }),
+      updateChangeOrderDraftItem: (id, patch) =>
+        dispatch({ type: 'UPDATE_CHANGE_ORDER_DRAFT_ITEM', payload: { id, patch } }),
+      removeChangeOrderDraftItem: (id) =>
+        dispatch({ type: 'REMOVE_CHANGE_ORDER_DRAFT_ITEM', payload: id }),
+      setChangeOrderResult: (result) =>
+        dispatch({ type: 'SET_CHANGE_ORDER_RESULT', payload: result }),
+      freezeChangeOrder: () => dispatch({ type: 'FREEZE_CHANGE_ORDER' }),
       updateBriefField: (key, value) =>
         dispatch({ type: 'UPDATE_BRIEF_FIELD', payload: { key, value } }),
       resetBriefField: (key) => dispatch({ type: 'RESET_BRIEF_FIELD', payload: key }),
