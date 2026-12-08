@@ -13,6 +13,14 @@ interface ErrorStateProps {
 export function ErrorState({ error, onRetry, className }: ErrorStateProps) {
   const { t } = useTranslation();
   const code = error.code || 'UNKNOWN_ERROR';
+  const isNoAiBlocked = code === 'PRIVACY_MODE_NO_AI';
+
+  const displayTitle = isNoAiBlocked
+    ? t('errors.privacyModeNoAi.title')
+    : (error.title || t('errors.defaultTitle'));
+  const displayDetail = isNoAiBlocked
+    ? t('errors.privacyModeNoAi.detail')
+    : (error.detail || t('errors.defaultBody'));
 
   return (
     <div
@@ -26,12 +34,12 @@ export function ErrorState({ error, onRetry, className }: ErrorStateProps) {
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-h3 font-semibold">{error.title || t('errors.defaultTitle')}</h3>
+            <h3 className="text-h3 font-semibold">{displayTitle}</h3>
             <span className="inline-flex items-center rounded-sm border border-danger-border bg-surface/80 px-2 py-0.5 font-mono text-caption text-danger-fg">
               {t('errors.codeLabel')}: {code}
             </span>
           </div>
-          <p className="text-body-sm opacity-90">{error.detail || t('errors.defaultBody')}</p>
+          <p className="text-body-sm opacity-90">{displayDetail}</p>
           {onRetry ? (
             <div className="pt-1">
               <Button variant="secondary" size="sm" onClick={onRetry}>

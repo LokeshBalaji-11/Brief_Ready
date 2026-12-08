@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ClipboardList,
@@ -12,15 +12,24 @@ import {
   MessageSquareReply,
   PanelLeftClose,
   PanelLeftOpen,
+  Play,
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslation } from 'react-i18next';
 import { CopyButton } from '@/components/shared/CopyButton';
+import { ErrorState } from '@/components/shared/ErrorState';
 import { PageTransition } from '@/components/shared/MotionShell';
 import { NotBuiltYet } from '@/components/shared/NotBuiltYet';
 import { SectionCard } from '@/components/shared/SectionCard';
+import { SkeletonBlock } from '@/components/shared/SkeletonBlock';
+import { PrivacyModeControl } from '@/components/workspace/PrivacyModeControl';
+import {
+  extractPrivacyPayload,
+  PrivacySummary,
+} from '@/components/workspace/PrivacySummary';
 import { Button } from '@/components/ui/button';
+import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useAnalysisStore } from '@/store/analysisStore';
 
@@ -42,6 +51,7 @@ interface NavGroup {
     id: WorkspaceTabId;
     labelKey: `workspace.tabs.${WorkspaceTabId}`;
     icon: typeof ListChecks;
+    requiresAi: boolean;
   }[];
 }
 
@@ -49,36 +59,36 @@ const NAV_GROUPS: NavGroup[] = [
   {
     groupKey: 'analyze',
     items: [
-      { id: 'items', labelKey: 'workspace.tabs.items', icon: ListChecks },
-      { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText },
-      { id: 'questions', labelKey: 'workspace.tabs.questions', icon: HelpCircle },
+      { id: 'items', labelKey: 'workspace.tabs.items', icon: ListChecks, requiresAi: false },
+      { id: 'brief', labelKey: 'workspace.tabs.brief', icon: FileText, requiresAi: true },
+      { id: 'questions', labelKey: 'workspace.tabs.questions', icon: HelpCircle, requiresAi: true },
     ],
   },
   {
     groupKey: 'reality',
     items: [
-      { id: 'feasibility', labelKey: 'workspace.tabs.feasibility', icon: Gauge },
-      { id: 'risk', labelKey: 'workspace.tabs.risk', icon: AlertTriangle },
+      { id: 'feasibility', labelKey: 'workspace.tabs.feasibility', icon: Gauge, requiresAi: true },
+      { id: 'risk', labelKey: 'workspace.tabs.risk', icon: AlertTriangle, requiresAi: true },
     ],
   },
   {
     groupKey: 'reply',
     items: [
-      { id: 'negotiation', labelKey: 'workspace.tabs.negotiation', icon: MessageSquareReply },
+      { id: 'negotiation', labelKey: 'workspace.tabs.negotiation', icon: MessageSquareReply, requiresAi: true },
     ],
   },
   {
     groupKey: 'changes',
     items: [
-      { id: 'versions', labelKey: 'workspace.tabs.versions', icon: GitBranch },
-      { id: 'scope', labelKey: 'workspace.tabs.scope', icon: Layers },
-      { id: 'changeOrder', labelKey: 'workspace.tabs.changeOrder', icon: FileDiff },
+      { id: 'versions', labelKey: 'workspace.tabs.versions', icon: GitBranch, requiresAi: false },
+      { id: 'scope', labelKey: 'workspace.tabs.scope', icon: Layers, requiresAi: true },
+      { id: 'changeOrder', labelKey: 'workspace.tabs.changeOrder', icon: FileDiff, requiresAi: true },
     ],
   },
   {
     groupKey: 'client',
     items: [
-      { id: 'intake', labelKey: 'workspace.tabs.intake', icon: ClipboardList },
+      { id: 'intake', labelKey: 'workspace.tabs.intake', icon: ClipboardList, requiresAi: true },
     ],
   },
 ];
@@ -87,13 +97,62 @@ const ALL_TABS = NAV_GROUPS.flatMap((g) => g.items);
 
 export function WorkspacePage() {
   const { t } = useTranslation();
-  const { state, setSourceText } = useAnalysisStore();
+  const {
+    state,
+    setSourceText,
+    setPrivacyMode,
+    startAnalysis,
+    setAnalysisSuccess,
+    setAnalysisError,
+  } = useAnalysisStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [leftPanePercent, setLeftPanePercent] = useState(44);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
 
+  const isNoAiMode = state.privacyMode === 'no_ai';
   const activeTabMeta = ALL_TABS.find((tab) => tab.id === activeTab) ?? ALL_TABS[0];
+  const privacyPayload = state.analysis
+    ? extractPrivacyPayload((state.analysis as Record<string, unknown>).privacy)
+    : null;
+
+  useEffect(() => {
+    if (isNoAiMode && activeTabMeta.requiresAi) {
+      setActiveTab('items');
+    }
+  }, [isNoAiMode, activeTabMeta.requiresAi]);
+
+  const handleAnalyze = useCallback(async () => {
+    if (!state.sourceText.trim() || state.isLoading) return;
+    startAnalysis();
+    try {
+      const response = await api.analyze({
+        text: state.sourceText,
+        privacy_mode: state.privacyMode,
+        output_language: 'match_input',
+      });
+      setAnalysisSuccess(response);
+    } catch (err) {
+      setAnalysisError(
+        err instanceof ApiError
+          ? err
+          : new ApiError({
+              code: 'UNKNOWN_ERROR',
+              status: 0,
+              title: t('errors.defaultTitle'),
+              detail: t('errors.unknownError'),
+            }),
+      );
+    }
+  }, [
+    state.sourceText,
+    state.privacyMode,
+    state.isLoading,
+    startAnalysis,
+    setAnalysisSuccess,
+    setAnalysisError,
+    t,
+  ]);
 
   const handlePointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -171,19 +230,28 @@ export function WorkspacePage() {
                 ) : null}
                 {group.items.map((item) => {
                   const Icon = item.icon;
+                  const isDisabled = isNoAiMode && item.requiresAi;
                   const isActive = activeTab === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
+                      disabled={isDisabled}
+                      aria-disabled={isDisabled}
                       onClick={() => setActiveTab(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      title={t(item.labelKey)}
+                      title={
+                        isDisabled
+                          ? `${t(item.labelKey)} — ${t('workspace.privacy.noAiDisabledNotice')}`
+                          : t(item.labelKey)
+                      }
                       className={cn(
                         'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body-sm font-medium transition-colors whitespace-nowrap lg:w-full',
-                        isActive
-                          ? 'bg-accent-soft text-accent'
-                          : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
+                        isDisabled
+                          ? 'cursor-not-allowed opacity-45 text-ink-muted'
+                          : isActive
+                            ? 'bg-accent-soft text-accent'
+                            : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -201,7 +269,7 @@ export function WorkspacePage() {
           ref={splitContainerRef}
           className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-0 lg:p-6"
         >
-          {/* Left pane: Original text */}
+          {/* Left pane: Privacy mode control + Original text */}
           <div
             style={{ '--left-pane': `${leftPanePercent}%` } as React.CSSProperties}
             className="flex min-w-0 flex-col lg:w-[var(--left-pane)] lg:pr-3"
@@ -209,10 +277,32 @@ export function WorkspacePage() {
             <SectionCard
               title={t('workspace.panes.originalTextTitle')}
               actions={
-                state.sourceText ? <CopyButton value={state.sourceText} /> : undefined
+                <div className="flex items-center gap-2">
+                  {state.sourceText ? <CopyButton value={state.sourceText} /> : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleAnalyze()}
+                    disabled={!state.sourceText.trim() || state.isLoading}
+                  >
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {state.isLoading
+                        ? t('workspace.actions.analyzing')
+                        : t('workspace.actions.analyze')}
+                    </span>
+                  </Button>
+                </div>
               }
               className="flex h-full flex-col"
             >
+              <PrivacyModeControl
+                value={state.privacyMode}
+                onChange={setPrivacyMode}
+                disabled={state.isLoading}
+                className="mb-4"
+              />
+
               <label htmlFor="workspace-original-text" className="sr-only">
                 {t('workspace.panes.originalTextTitle')}
               </label>
@@ -221,10 +311,13 @@ export function WorkspacePage() {
                 value={state.sourceText}
                 onChange={(e) => setSourceText(e.target.value)}
                 placeholder={t('workspace.panes.originalTextPlaceholder')}
-                rows={12}
-                className="min-h-[240px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[420px]"
+                rows={10}
+                className="min-h-[220px] w-full flex-1 resize-y rounded-md border border-border bg-canvas p-3.5 text-body text-ink-primary placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-ring lg:min-h-[340px]"
               />
-              {!state.sourceText ? (
+
+              {privacyPayload ? (
+                <PrivacySummary privacy={privacyPayload} className="mt-3" />
+              ) : !state.sourceText ? (
                 <p className="mt-2 text-caption text-ink-muted">
                   {t('workspace.panes.emptyOriginalText')}
                 </p>
@@ -257,19 +350,29 @@ export function WorkspacePage() {
                 className="mb-5 flex items-center gap-1 overflow-x-auto border-b border-border pb-2"
               >
                 {ALL_TABS.map((tab) => {
+                  const isDisabled = isNoAiMode && tab.requiresAi;
                   const isActive = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
                       role="tab"
                       type="button"
+                      disabled={isDisabled}
+                      aria-disabled={isDisabled}
                       aria-selected={isActive}
+                      title={
+                        isDisabled
+                          ? `${t(tab.labelKey)} — ${t('workspace.privacy.noAiDisabledNotice')}`
+                          : t(tab.labelKey)
+                      }
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
                         'relative shrink-0 rounded-sm px-3 py-1.5 text-body-sm font-medium transition-colors',
-                        isActive
-                          ? 'text-ink-primary'
-                          : 'text-ink-muted hover:text-ink-secondary',
+                        isDisabled
+                          ? 'cursor-not-allowed opacity-45 text-ink-muted'
+                          : isActive
+                            ? 'text-ink-primary'
+                            : 'text-ink-muted hover:text-ink-secondary',
                       )}
                     >
                       <span className="relative z-10">{t(tab.labelKey)}</span>
@@ -285,19 +388,28 @@ export function WorkspacePage() {
                 })}
               </div>
 
-              <AnimatePresence mode="wait">
-                <m.div
-                  key={activeTab}
-                  role="tabpanel"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex-1"
-                >
-                  <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
-                </m.div>
-              </AnimatePresence>
+              {state.isLoading ? (
+                <SkeletonBlock lines={4} />
+              ) : state.error ? (
+                <ErrorState
+                  error={state.error}
+                  onRetry={() => void handleAnalyze()}
+                />
+              ) : (
+                <AnimatePresence mode="wait">
+                  <m.div
+                    key={activeTab}
+                    role="tabpanel"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex-1"
+                  >
+                    <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
+                  </m.div>
+                </AnimatePresence>
+              )}
             </SectionCard>
           </div>
         </div>
