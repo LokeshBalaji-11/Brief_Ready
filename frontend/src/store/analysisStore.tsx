@@ -1,5 +1,11 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
-import type { AnalyzeResponse, ApiError, FeasibilityResponse, PrivacyMode } from '@/lib/api';
+import type {
+  AnalyzeResponse,
+  ApiError,
+  FeasibilityResponse,
+  NegotiateResponse,
+  PrivacyMode,
+} from '@/lib/api';
 import type { QuoteSpan } from '@/lib/highlight';
 
 export const PRIVACY_MODE_STORAGE_KEY = 'briefready.privacyMode';
@@ -96,6 +102,7 @@ export interface AnalysisState {
   privacyMode: PrivacyMode;
   analysis: AnalyzeResponse | null;
   feasibilityResult: FeasibilityResponse | null;
+  negotiateResult: NegotiateResponse | null;
   editedBrief: Record<string, string>;
   editedQuestions: Record<string, string>;
   isLoading: boolean;
@@ -111,6 +118,7 @@ type AnalysisAction =
   | { type: 'ANALYSIS_SUCCESS'; payload: AnalyzeResponse }
   | { type: 'ANALYSIS_ERROR'; payload: ApiError }
   | { type: 'SET_FEASIBILITY_RESULT'; payload: FeasibilityResponse | null }
+  | { type: 'SET_NEGOTIATE_RESULT'; payload: NegotiateResponse | null }
   | { type: 'UPDATE_BRIEF_FIELD'; payload: { key: string; value: string } }
   | { type: 'RESET_BRIEF_FIELD'; payload: string }
   | { type: 'UPDATE_QUESTION'; payload: { key: string; value: string } }
@@ -131,6 +139,7 @@ function createInitialState(): AnalysisState {
     privacyMode: getSavedPrivacyMode(),
     analysis: session.analysis,
     feasibilityResult: null,
+    negotiateResult: null,
     editedBrief: fallbackBrief,
     editedQuestions: session.editedQuestions,
     isLoading: false,
@@ -179,6 +188,8 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
       return { ...state, isLoading: false, error: action.payload };
     case 'SET_FEASIBILITY_RESULT':
       return { ...state, feasibilityResult: action.payload };
+    case 'SET_NEGOTIATE_RESULT':
+      return { ...state, negotiateResult: action.payload };
     case 'UPDATE_BRIEF_FIELD': {
       const nextBrief = { ...state.editedBrief, [action.payload.key]: action.payload.value };
       saveSession({
@@ -235,6 +246,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         ...state,
         analysis: null,
         feasibilityResult: null,
+        negotiateResult: null,
         editedBrief: {},
         editedQuestions: {},
         error: null,
@@ -249,6 +261,7 @@ function analysisReducer(state: AnalysisState, action: AnalysisAction): Analysis
         privacyMode: 'off',
         analysis: null,
         feasibilityResult: null,
+        negotiateResult: null,
         editedBrief: {},
         editedQuestions: {},
         isLoading: false,
@@ -269,6 +282,7 @@ interface AnalysisContextValue {
   setAnalysisSuccess: (analysis: AnalyzeResponse) => void;
   setAnalysisError: (error: ApiError) => void;
   setFeasibilityResult: (result: FeasibilityResponse | null) => void;
+  setNegotiateResult: (result: NegotiateResponse | null) => void;
   updateBriefField: (key: string, value: string) => void;
   resetBriefField: (key: string) => void;
   updateQuestion: (key: string, value: string) => void;
@@ -293,6 +307,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       setAnalysisError: (error) => dispatch({ type: 'ANALYSIS_ERROR', payload: error }),
       setFeasibilityResult: (result) =>
         dispatch({ type: 'SET_FEASIBILITY_RESULT', payload: result }),
+      setNegotiateResult: (result) =>
+        dispatch({ type: 'SET_NEGOTIATE_RESULT', payload: result }),
       updateBriefField: (key, value) =>
         dispatch({ type: 'UPDATE_BRIEF_FIELD', payload: { key, value } }),
       resetBriefField: (key) => dispatch({ type: 'RESET_BRIEF_FIELD', payload: key }),

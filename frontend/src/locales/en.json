@@ -208,6 +208,26 @@
       "emptyTitle": "No feasibility check run yet",
       "emptyBody": "Enter your brief text, adjust rate or hours if needed, and click Run."
     },
+    "negotiation": {
+      "title": "Negotiation Drafts",
+      "subtitle": "Generate reply variants anchored to your brief and selected items.",
+      "pickItemsLabel": "Include analyzed items",
+      "messageLabel": "Client message or negotiation target",
+      "messagePlaceholder": "Paste a new client message or describe what you are negotiating...",
+      "toneLabel": "Tone",
+      "tones": {
+        "friendly": "Friendly",
+        "firm": "Firm",
+        "professional": "Professional"
+      },
+      "outputLanguageLabel": "Output language",
+      "generate": "Draft replies",
+      "generating": "Drafting",
+      "variantTitle": "Variant {{index}}",
+      "warningsTitle": "API warnings",
+      "emptyTitle": "No negotiation drafts yet",
+      "emptyBody": "Select items or paste a client message, choose tone and language, and click Draft replies."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {
