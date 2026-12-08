@@ -38,6 +38,7 @@ import {
   extractPrivacyPayload,
   PrivacySummary,
 } from '@/components/workspace/PrivacySummary';
+import { QuestionsTab } from '@/components/workspace/QuestionsTab';
 import { VagueTermsTab } from '@/components/workspace/VagueTermsTab';
 import { VerificationCard } from '@/components/workspace/VerificationCard';
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,7 @@ import {
 import { api, ApiError } from '@/lib/api';
 import {
   extractAnalysisItems,
+  extractAnalysisQuestions,
   extractContradictions,
   extractDroppedQuotesCount,
   extractLexiconItems,
@@ -138,6 +140,7 @@ export function WorkspacePage() {
     setAnalysisError,
     updateBriefField,
     resetBriefField,
+    updateQuestion,
     selectSpans,
     clearResult,
     resetAnalysis,
@@ -154,10 +157,20 @@ export function WorkspacePage() {
     ? extractPrivacyPayload((state.analysis as Record<string, unknown>).privacy)
     : null;
   const extractedItems = extractAnalysisItems(state.analysis);
+  const extractedQuestions = extractAnalysisQuestions(state.analysis);
   const lexiconItems = extractLexiconItems(state.analysis);
   const contradictions = extractContradictions(state.analysis);
   const droppedQuotesCount = extractDroppedQuotesCount(state.analysis);
   const originalBrief = extractOriginalBrief(state.analysis);
+
+  const tabCounts: Partial<Record<WorkspaceTabId, number>> = state.analysis
+    ? {
+        items: extractedItems.length,
+        vagueTerms: lexiconItems.length,
+        contradictions: contradictions.length,
+        questions: extractedQuestions.length,
+      }
+    : {};
 
   const handleClearLocalData = () => {
     try {
@@ -169,14 +182,6 @@ export function WorkspacePage() {
     setClearDialogOpen(false);
     showToast({ title: t('common.clearDataSuccess') });
   };
-
-  const tabCounts: Partial<Record<WorkspaceTabId, number>> = state.analysis
-    ? {
-        items: extractedItems.length,
-        vagueTerms: lexiconItems.length,
-        contradictions: contradictions.length,
-      }
-    : {};
 
   useEffect(() => {
     if (isNoAiMode && activeTabMeta.requiresAi) {
@@ -573,6 +578,16 @@ export function WorkspacePage() {
                         editedBrief={state.editedBrief}
                         onUpdateField={updateBriefField}
                         onResetField={resetBriefField}
+                      />
+                    ) : activeTab === 'questions' ? (
+                      <QuestionsTab
+                        questions={extractedQuestions}
+                        items={extractedItems}
+                        editedQuestions={state.editedQuestions}
+                        onUpdateQuestion={updateQuestion}
+                        onHighlightItem={(item) =>
+                          selectSpans(item.id, item.quote ? [item.quote] : [])
+                        }
                       />
                     ) : (
                       <NotBuiltYet tabName={t(activeTabMeta.labelKey)} />
