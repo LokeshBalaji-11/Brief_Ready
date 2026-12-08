@@ -282,6 +282,43 @@
         "contradictions": "విరుద్ధతలు"
       }
     },
+    "scope": {
+      "title": "పరిధి బేస్‌లైన్ & మార్పు",
+      "subtitle": "నిర్ధారించిన అంశాలను లాక్ చేయండి, కొత్త క్లయింట్ అభ్యర్థనలను వర్గీకరించండి మరియు నిర్ణయాలను నమోదు చేయండి.",
+      "lockBaseline": "బేస్‌లైన్ లాక్ చేయండి",
+      "locking": "లాక్ అవుతోంది",
+      "verifyBaseline": "ధృవీకరించండి",
+      "verifying": "ధృవీకరిస్తోంది",
+      "baselineVerified": "బేస్‌లైన్ ధృవీకరించబడింది",
+      "baselineMismatch": "బేస్‌లైన్ సరిపోలలేదు",
+      "lockedAtLabel": "లాక్ చేసిన సమయం",
+      "hashLabel": "హాష్",
+      "readOnlyBaselineTitle": "లాక్ చేసిన బేస్‌లైన్ (చదవడానికి మాత్రమే)",
+      "noBaselineTitle": "ఇంకా బేస్‌లైన్ లాక్ కాలేదు",
+      "noBaselineBody": "నిర్ధారించిన అంశాలతో బ్రీఫ్‌ను విశ్లేషించి, బేస్‌లైన్ లాక్ చేయండిపై క్లిక్ చేయండి.",
+      "newMessageLabel": "కొత్త క్లయింట్ సందేశం",
+      "newMessagePlaceholder": "లాక్ చేసిన బేస్‌లైన్‌తో వర్గీకరించడానికి కొత్త క్లయింట్ సందేశాన్ని పేస్ట్ చేయండి...",
+      "classify": "పరిధిని వర్గీకరించండి",
+      "classifying": "వర్గీకరిస్తోంది",
+      "driftScoreLabel": "మార్పు స్కోర్",
+      "classifications": {
+        "in": "పరిధిలో",
+        "ambiguous": "అస్పష్టం",
+        "out": "వెలుపల"
+      },
+      "messageQuoteLabel": "సందేశ కోట్",
+      "baselineQuoteLabel": "బేస్‌లైన్ కోట్",
+      "sendToChangeOrder": "మార్పు ఆదేశానికి పంపండి",
+      "sentToChangeOrderToast": "మార్పు ఆదేశం డ్రాఫ్ట్ క్యూలో చేర్చబడింది.",
+      "decisionLogTitle": "నిర్ణయ లాగ్",
+      "decisions": {
+        "pending": "పెండింగ్",
+        "accepted": "ఆమోదించబడింది",
+        "rejected": "తిరస్కరించబడింది",
+        "needs_change_order": "మార్పు ఆదేశం అవసరం"
+      },
+      "decisionNotePlaceholder": "నిర్ణయ గమనికను జోడించండి..."
+    },
     "privacy": {
       "label": "గోప్యతా మోడ్",
       "modes": {

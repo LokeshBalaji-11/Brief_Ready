@@ -282,6 +282,43 @@
         "contradictions": "Contradictions"
       }
     },
+    "scope": {
+      "title": "Scope Baseline & Drift",
+      "subtitle": "Lock confirmed items, classify new client requests, and log scope decisions.",
+      "lockBaseline": "Lock baseline",
+      "locking": "Locking",
+      "verifyBaseline": "Verify",
+      "verifying": "Verifying",
+      "baselineVerified": "Baseline verified",
+      "baselineMismatch": "Baseline mismatch",
+      "lockedAtLabel": "Locked at",
+      "hashLabel": "Hash",
+      "readOnlyBaselineTitle": "Locked baseline (read-only)",
+      "noBaselineTitle": "No baseline locked yet",
+      "noBaselineBody": "Analyze a brief with confirmed items, then click Lock baseline.",
+      "newMessageLabel": "New client message",
+      "newMessagePlaceholder": "Paste a new client message to classify against the locked baseline...",
+      "classify": "Classify scope",
+      "classifying": "Classifying",
+      "driftScoreLabel": "Drift score",
+      "classifications": {
+        "in": "In",
+        "ambiguous": "Ambiguous",
+        "out": "Out"
+      },
+      "messageQuoteLabel": "Message quote",
+      "baselineQuoteLabel": "Baseline quote",
+      "sendToChangeOrder": "Send to change order",
+      "sentToChangeOrderToast": "Added to Change Order draft queue.",
+      "decisionLogTitle": "Decision log",
+      "decisions": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "needs_change_order": "Needs change order"
+      },
+      "decisionNotePlaceholder": "Add decision note..."
+    },
     "privacy": {
       "label": "Privacy mode",
       "modes": {

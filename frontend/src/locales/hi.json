@@ -282,6 +282,43 @@
         "contradictions": "विरोधाभास"
       }
     },
+    "scope": {
+      "title": "दायरा आधाररेखा और विचलन",
+      "subtitle": "पुष्ट आइटम लॉक करें, नए क्लाइंट अनुरोध वर्गीकृत करें, और निर्णय लॉग सहेजें।",
+      "lockBaseline": "आधाररेखा लॉक करें",
+      "locking": "लॉक हो रहा है",
+      "verifyBaseline": "सत्यापित करें",
+      "verifying": "सत्यापन हो रहा है",
+      "baselineVerified": "आधाररेखा सत्यापित",
+      "baselineMismatch": "आधाररेखा बेमेल",
+      "lockedAtLabel": "लॉक समय",
+      "hashLabel": "हैश",
+      "readOnlyBaselineTitle": "लॉक की गई आधाररेखा (केवल-पठनीय)",
+      "noBaselineTitle": "अभी कोई आधाररेखा लॉक नहीं है",
+      "noBaselineBody": "पुष्ट आइटम वाले ब्रीफ का विश्लेषण करें, फिर आधाररेखा लॉक करें पर क्लिक करें।",
+      "newMessageLabel": "नया क्लाइंट संदेश",
+      "newMessagePlaceholder": "लॉक आधाररेखा के विरुद्ध वर्गीकृत करने के लिए नया क्लाइंट संदेश पेस्ट करें...",
+      "classify": "दायरा वर्गीकृत करें",
+      "classifying": "वर्गीकरण हो रहा है",
+      "driftScoreLabel": "विचलन स्कोर",
+      "classifications": {
+        "in": "दायरे में",
+        "ambiguous": "अस्पष्ट",
+        "out": "बाहर"
+      },
+      "messageQuoteLabel": "संदेश उद्धरण",
+      "baselineQuoteLabel": "आधाररेखा उद्धरण",
+      "sendToChangeOrder": "परिवर्तन आदेश में भेजें",
+      "sentToChangeOrderToast": "परिवर्तन आदेश ड्राफ़्ट कतार में जोड़ा गया।",
+      "decisionLogTitle": "निर्णय लॉग",
+      "decisions": {
+        "pending": "लंबित",
+        "accepted": "स्वीकृत",
+        "rejected": "अस्वीकृत",
+        "needs_change_order": "परिवर्तन आदेश आवश्यक"
+      },
+      "decisionNotePlaceholder": "निर्णय नोट जोड़ें..."
+    },
     "privacy": {
       "label": "गोपनीयता मोड",
       "modes": {
