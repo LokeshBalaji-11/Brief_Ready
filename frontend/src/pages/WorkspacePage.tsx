@@ -15,6 +15,7 @@ import {
   Pencil,
   Play,
   Scale,
+  Search,
   Tag,
   Trash2,
 } from 'lucide-react';
@@ -168,6 +169,8 @@ export function WorkspacePage() {
   } = useAnalysisStore();
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>('items');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [leftPanePercent, setLeftPanePercent] = useState(44);
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
@@ -183,6 +186,10 @@ export function WorkspacePage() {
   const contradictions = extractContradictions(state.analysis);
   const droppedQuotesCount = extractDroppedQuotesCount(state.analysis);
   const originalBrief = extractOriginalBrief(state.analysis);
+  const isThreadInput = state.inputMode === 'thread' && state.threadMessages.length > 0;
+  const sourceMeasure = isThreadInput
+    ? state.threadMessages.length.toLocaleString()
+    : state.sourceText.length.toLocaleString();
 
   const tabCounts: Partial<Record<WorkspaceTabId, number>> = state.analysis
     ? {
@@ -192,6 +199,11 @@ export function WorkspacePage() {
         questions: extractedQuestions.length,
       }
     : {};
+  const searchTabs = ALL_TABS.filter((tab) => {
+    const group = NAV_GROUPS.find((entry) => entry.items.some((item) => item.id === tab.id));
+    const label = `${t(tab.labelKey)} ${group ? t(`workspace.groups.${group.groupKey}`) : ''}`;
+    return label.toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase());
+  });
 
   const handleClearLocalData = () => {
     try {
@@ -210,7 +222,6 @@ export function WorkspacePage() {
     }
   }, [isNoAiMode, activeTabMeta.requiresAi]);
 
-  const isThreadInput = state.inputMode === 'thread' && state.threadMessages.length > 0;
   const canAnalyze = isThreadInput
     ? state.threadMessages.length > 0
     : Boolean(state.sourceText.trim());
@@ -292,22 +303,78 @@ export function WorkspacePage() {
 
   return (
     <PageTransition>
-      <div className="pink-mesh-bg relative min-h-[calc(100vh-4.5rem)] overflow-x-clip">
+      <div className="workspace-mesh-bg relative min-h-[calc(100vh-4.5rem)] overflow-x-clip">
         <div
           aria-hidden="true"
-          className="ambient-orb pointer-events-none absolute -top-16 left-1/4 h-72 w-72 rounded-full bg-pink-500/20 blur-[100px]"
+          className="ambient-orb pointer-events-none absolute -top-16 left-1/4 h-72 w-72 rounded-full bg-sky-500/12 blur-[100px]"
         />
         <div
           aria-hidden="true"
-          className="ambient-orb-slow pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-[110px]"
+          className="ambient-orb-slow pointer-events-none absolute bottom-10 right-1/4 h-80 w-80 rounded-full bg-indigo-500/10 blur-[110px]"
         />
-        <div className="relative mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-7xl flex-col gap-4 px-2 py-4 sm:px-4 lg:flex-row lg:gap-4 lg:px-6 lg:py-6">
+        <div className="relative mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-[100rem] flex-col gap-4 px-2 py-4 sm:px-4 lg:flex-row lg:gap-4 lg:px-6 lg:py-6">
+          <section className="workspace-overview glass-panel w-full rounded-2xl p-5 sm:p-6 lg:absolute lg:left-6 lg:right-6 lg:top-6 lg:z-10 lg:w-auto lg:p-5" aria-labelledby="workspace-overview-title">
+            <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <span className="workspace-eyebrow">{t('workspace.dashboard.eyebrow')}</span>
+                  <span className={cn('workspace-live-badge', state.analysis && 'workspace-live-badge--active')}>
+                    <span className="workspace-live-dot" />
+                    {state.analysis ? t('workspace.dashboard.complete') : t('workspace.dashboard.ready')}
+                  </span>
+                </div>
+                <h1 id="workspace-overview-title" className="text-h2 font-semibold tracking-tight text-ink-primary sm:text-h1">
+                  {t('workspace.dashboard.title')}
+                </h1>
+                <p className="mt-1 max-w-xl text-body-sm text-ink-secondary">
+                  {t('workspace.dashboard.subtitle')}
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center xl:min-w-[620px]">
+                <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 sm:gap-3">
+                  <WorkspaceMetric icon={FileText} label={isThreadInput ? t('workspace.dashboard.messages') : t('workspace.dashboard.characters')} value={sourceMeasure} />
+                  <WorkspaceMetric icon={ListChecks} label={t('workspace.dashboard.evidence')} value={state.analysis ? extractedItems.length.toLocaleString() : '—'} />
+                  <WorkspaceMetric icon={HelpCircle} label={t('workspace.dashboard.openQuestions')} value={state.analysis ? extractedQuestions.length.toLocaleString() : '—'} />
+                </div>
+                <Button type="button" variant="secondary" className="shrink-0 justify-center" onClick={() => { setSearchQuery(''); setSearchOpen(true); }}>
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('workspace.dashboard.search')}</span>
+                </Button>
+              </div>
+            </div>
+          </section>
+          <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+            <DialogContent closeLabel={t('common.close')} className="max-w-xl">
+              <DialogHeader>
+                <DialogTitle>{t('workspace.dashboard.searchTitle')}</DialogTitle>
+                <DialogDescription>{t('workspace.dashboard.searchDescription')}</DialogDescription>
+              </DialogHeader>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+                <input autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t('workspace.dashboard.searchPlaceholder')} className="h-11 w-full rounded-xl border border-white/[0.12] bg-black/25 pl-10 pr-3 text-body-sm text-ink-primary placeholder:text-ink-muted focus:border-sky-300/50 focus:outline-none" />
+              </div>
+              <div className="workspace-search-results max-h-[min(52vh,420px)] space-y-1 overflow-y-auto">
+                {searchTabs.length ? searchTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const disabled = isNoAiMode && tab.requiresAi;
+                  const group = NAV_GROUPS.find((entry) => entry.items.some((item) => item.id === tab.id));
+                  return (
+                    <button key={tab.id} type="button" disabled={disabled} onClick={() => { setActiveTab(tab.id); setSearchOpen(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-body-sm transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-45">
+                      <Icon className="h-4 w-4 text-accent" aria-hidden="true" />
+                      <span className="flex-1 font-medium text-ink-primary">{t(tab.labelKey)}</span>
+                      <span className="text-caption text-ink-muted">{group ? t(`workspace.groups.${group.groupKey}`) : ''}</span>
+                    </button>
+                  );
+                }) : <p className="px-3 py-6 text-center text-body-sm text-ink-muted">{t('workspace.dashboard.noSearchResults')}</p>}
+              </div>
+            </DialogContent>
+          </Dialog>
           {/* Floating translucent grouped sidebar */}
           <aside
             aria-label={t('workspace.sidebar.navigationAria')}
             className={cn(
               'glass-panel shrink-0 rounded-2xl transition-[width] duration-300 ease-out lg:self-start',
-              sidebarOpen ? 'lg:w-56' : 'lg:w-14',
+              sidebarOpen ? 'lg:mt-[210px] lg:w-56 xl:mt-[154px]' : 'lg:mt-[210px] lg:w-14 xl:mt-[154px]',
             )}
           >
             <div className="flex items-center justify-between border-b border-border/70 px-3 py-2.5 dark:border-white/[0.1]">
@@ -333,7 +400,7 @@ export function WorkspacePage() {
             </Button>
           </div>
 
-          <nav className="flex gap-3 overflow-x-auto p-2.5 lg:block lg:space-y-4 lg:overflow-x-visible lg:p-3">
+          <nav className="workspace-tab-nav flex gap-3 overflow-x-auto p-2.5 lg:block lg:space-y-4 lg:overflow-x-visible lg:p-3">
             {NAV_GROUPS.map((group) => (
               <div key={group.groupKey} className="flex shrink-0 items-center gap-1 lg:block lg:space-y-1">
                 {sidebarOpen ? (
@@ -363,7 +430,7 @@ export function WorkspacePage() {
                         isDisabled
                           ? 'cursor-not-allowed opacity-45 text-ink-muted'
                           : isActive
-                            ? 'bg-accent-soft text-accent dark:bg-white/[0.14] dark:text-white'
+                            ? 'bg-accent-soft text-accent'
                             : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary dark:hover:bg-white/[0.06]',
                       )}
                     >
@@ -380,7 +447,7 @@ export function WorkspacePage() {
           {/* Resizable two-pane workspace */}
           <div
             ref={splitContainerRef}
-            className="flex min-w-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-0"
+            className="flex min-w-0 flex-1 flex-col gap-4 lg:mt-[210px] lg:flex-row lg:gap-0 xl:mt-[154px]"
           >
           {/* Left pane: Privacy mode control + Original text */}
           <div
@@ -540,7 +607,7 @@ export function WorkspacePage() {
                         isDisabled
                           ? 'cursor-not-allowed opacity-45 text-ink-muted'
                           : isActive
-                            ? 'text-ink-primary'
+                            ? 'text-accent'
                             : 'text-ink-muted hover:text-ink-secondary',
                       )}
                     >
@@ -710,5 +777,25 @@ export function WorkspacePage() {
         </div>
       </div>
     </PageTransition>
+  );
+}
+
+function WorkspaceMetric({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof ListChecks;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="workspace-metric min-w-0 rounded-xl px-3 py-2.5 sm:px-4 sm:py-3">
+      <div className="mb-2 flex items-center gap-1.5 text-ink-muted">
+        <Icon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+        <span className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] sm:text-[11px]">{label}</span>
+      </div>
+      <p className="font-mono text-xl font-medium leading-none tracking-tight text-ink-primary sm:text-2xl" aria-live="polite">{value}</p>
+    </div>
   );
 }

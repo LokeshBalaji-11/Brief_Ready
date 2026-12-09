@@ -10,6 +10,7 @@ import { TrustPage } from '@/pages/TrustPage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { AnalysisProvider } from '@/store/analysisStore';
 import { ThemeProvider } from '@/store/themeStore';
+import { InitialLoader } from '@/components/shared/InitialLoader';
 
 export function App() {
   return (
@@ -20,6 +21,7 @@ export function App() {
             <ToastHost>
               <BrowserRouter>
                 <div className="min-h-screen bg-canvas text-ink-primary">
+                  <InitialLoader />
                   <TopBar />
                   <main id="main-content" tabIndex={-1} className="outline-none">
                     <Routes>

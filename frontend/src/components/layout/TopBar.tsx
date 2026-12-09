@@ -30,7 +30,7 @@ export function TopBar() {
             to="/"
             className="flex items-center gap-2 rounded-full text-ink-primary transition-opacity duration-200 hover:opacity-85"
           >
-            <span className="neon-pink-glow flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg">
+            <span className="neon-accent-glow flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg">
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="text-body font-semibold tracking-tight">{t('app.name')}</span>
@@ -46,7 +46,7 @@ export function TopBar() {
                   cn(
                     'rounded-full px-3.5 py-1.5 text-body-sm font-medium transition-all duration-200',
                     isActive
-                      ? 'bg-accent-soft text-accent dark:bg-white/[0.12] dark:text-white'
+                      ? 'bg-accent-soft text-accent'
                       : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary dark:hover:bg-white/[0.06]',
                   )
                 }
@@ -77,7 +77,7 @@ export function TopBar() {
               cn(
                 'shrink-0 rounded-full px-2.5 py-1 text-caption font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-accent-soft text-accent dark:bg-white/[0.12] dark:text-white'
+                  ? 'bg-accent-soft text-accent'
                   : 'text-ink-secondary hover:bg-subtle hover:text-ink-primary',
               )
             }

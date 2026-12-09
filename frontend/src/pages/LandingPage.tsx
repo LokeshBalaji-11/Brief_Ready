@@ -1,9 +1,8 @@
-import { ArrowRight, ShieldCheck, CheckCircle2, FileText, Scale, Gauge, AlertTriangle, MessageSquareReply, GitBranch, Layers, FileDiff, ClipboardList, Upload, Globe, Lock } from 'lucide-react';
+import { ArrowRight, ShieldCheck, CheckCircle2, FileText, Scale, Gauge, AlertTriangle, MessageSquareReply, GitBranch, Layers, FileDiff, ClipboardList, Upload, Globe, Lock, Quote, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import * as m from 'motion/react-m';
 import { PageTransition } from '@/components/shared/MotionShell';
-import { GlowingPinkTree } from '@/components/landing/GlowingPinkTree';
 import { Button } from '@/components/ui/button';
 
 export function LandingPage() {
@@ -45,20 +44,20 @@ export function LandingPage() {
   return (
     <PageTransition>
       <div className="relative overflow-hidden bg-canvas">
-        {/* Deep obsidian hero backdrop with luminous neon-pink centerpiece aura */}
+        {/* Midnight canvas with a restrained blue ambient glow */}
         <div
           aria-hidden="true"
-          className="ambient-orb pointer-events-none absolute -top-28 right-[-8%] h-[420px] w-[420px] rounded-full bg-pink-500/20 blur-[110px]"
+          className="ambient-orb pointer-events-none absolute -top-28 right-[-8%] h-[420px] w-[420px] rounded-full bg-sky-500/15 blur-[110px]"
         />
         <div
           aria-hidden="true"
-          className="ambient-orb-slow pointer-events-none absolute top-28 -left-24 h-80 w-80 rounded-full bg-fuchsia-500/15 blur-[100px]"
+          className="ambient-orb-slow pointer-events-none absolute top-28 -left-24 h-80 w-80 rounded-full bg-indigo-500/12 blur-[100px]"
         />
 
-        {/* Existing Landing Hero */}
-        <div className="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-12">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-            <div className="space-y-6 lg:col-span-7">
+        {/* Product-first hero */}
+        <section className="hero-stage relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:pt-20">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="relative z-10 space-y-6 lg:col-span-6">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-caption font-medium text-ink-secondary shadow-soft">
                 <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>{t('landing.badge')}</span>
@@ -74,7 +73,7 @@ export function LandingPage() {
                 <Button
                   asChild
                   size="lg"
-                  className="neon-pink-glow rounded-full px-7 transition-all duration-300 hover:scale-[1.02]"
+                  className="neon-accent-glow rounded-full px-7 transition-all duration-300 hover:scale-[1.02]"
                 >
                   <Link to="/workspace">
                     <span>{t('landing.ctaWorkspace')}</span>
@@ -92,8 +91,38 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="relative lg:col-span-5">
-              <GlowingPinkTree />
+            <div className="relative lg:col-span-6">
+              <div className="hero-product-preview glass-panel rounded-[26px] p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-2 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent"><FileText className="h-4 w-4" /></span>
+                    <div><p className="text-caption font-semibold text-ink-primary">{t('app.name')} <span className="text-ink-muted">/ {t('landing.preview.workspace')}</span></p><p className="font-mono text-[10px] text-ink-muted">{t('landing.preview.sample')}</p></div>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/[0.08] px-2.5 py-1 text-[10px] font-medium text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />{t('landing.preview.sourceChecked')}</span>
+                </div>
+                <div className="grid gap-3 p-2 pt-4 sm:grid-cols-2">
+                  <div className="hero-source-card rounded-2xl border border-white/[0.08] p-4 sm:row-span-2">
+                    <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted"><Quote className="h-3.5 w-3.5 text-accent" />{t('landing.preview.clientMessage')}</div>
+                    <p className="text-body-sm leading-relaxed text-ink-secondary">“{t('landing.illustrationInputSample')}”</p>
+                    <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-3 text-[10px] font-mono text-ink-muted"><span className="h-1.5 w-1.5 rounded-full bg-sky-300" />{t('landing.preview.sourceSpan')}</div>
+                  </div>
+                  <div className="hero-result-card rounded-2xl border border-sky-300/20 p-4">
+                    <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">{t('landing.preview.extracted')}</span><CheckCircle2 className="h-4 w-4 text-emerald-300" /></div>
+                    <p className="text-body-sm font-semibold text-ink-primary">{t('landing.illustrationItem1')}</p>
+                    <p className="mt-2 border-l-2 border-sky-300/60 pl-2 text-[11px] text-sky-100/80">“{t('landing.illustrationItem1Quote')}”</p>
+                  </div>
+                  <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.025] p-4">
+                    <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">{t('landing.preview.clarify')}</span><Sparkles className="h-4 w-4 text-amber-200" /></div>
+                    <p className="text-body-sm font-semibold text-ink-primary">{t('landing.illustrationItem2')}</p>
+                    <p className="mt-2 text-[11px] text-ink-muted">{t('landing.preview.questionNeeded')}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] px-2 pt-3 text-[10px] text-ink-muted"><span>{t('landing.preview.illustrationNotice')}</span><span className="font-mono text-accent">01 — 03</span></div>
+              </div>
+              <div className="hero-floating-note glass-panel absolute -bottom-7 -left-6 hidden items-center gap-3 rounded-2xl px-4 py-3 sm:flex">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200"><ShieldCheck className="h-4 w-4" /></span>
+                <span><span className="block text-caption font-semibold text-ink-primary">{t('landing.preview.everyQuote')}</span><span className="block text-[10px] text-ink-muted">{t('landing.preview.verifiedAgainstSource')}</span></span>
+              </div>
             </div>
           </div>
 
@@ -101,10 +130,10 @@ export function LandingPage() {
             <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <span>{t('landing.trustRow')}</span>
           </div>
-        </div>
+        </section>
 
         {/* How It Works Section (3 Scroll-Reveal Steps) */}
-        <section className="border-t border-border bg-subtle/30 py-16 sm:py-24">
+        <section className="scroll-mt-24 border-t border-border bg-subtle/30 py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-2xl text-center space-y-3 mb-12 sm:mb-16">
               <h2 className="text-h2 font-bold text-ink-primary sm:text-h1">
@@ -124,7 +153,7 @@ export function LandingPage() {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-50px' }}
-                    transition={{ duration: 0.32, delay: idx * 0.08 }}
+                    transition={{ duration: 0.28, delay: idx * 0.055 }}
                     className="glass-panel relative rounded-2xl p-6 shadow-card space-y-4 transition-transform duration-300 hover:-translate-y-0.5"
                   >
                     <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-accent-soft text-accent">
@@ -139,8 +168,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Features Grid */}
-        <section className="py-16 sm:py-24">
+        {/* Every capability, revealed as the reader scrolls */}
+        <section className="scroll-mt-24 border-t border-white/[0.06] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-2xl text-center space-y-3 mb-12 sm:mb-16">
               <h2 className="text-h2 font-bold text-ink-primary sm:text-h1">
@@ -151,35 +180,30 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {featuresList.map((feature, idx) => {
                 const Icon = feature.icon;
-                const animateCard = idx < 8;
                 const cardClass =
-                  'glass-panel rounded-2xl p-6 shadow-card hover:border-pink-400/40 transition-all duration-300 space-y-3';
+                  'glass-panel group relative overflow-hidden rounded-2xl p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-sky-300/30 hover:shadow-[0_16px_40px_-20px_rgba(14,165,233,0.4)] sm:p-6 space-y-3';
                 const inner = (
                   <>
-                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-subtle text-accent">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    <div className="flex items-center justify-between">
+                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-accent transition-colors group-hover:border-sky-300/30 group-hover:bg-sky-500/10">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-[11px] tracking-[0.16em] text-ink-muted">{String(idx + 1).padStart(2, '0')} <span className="text-accent/80">/ 12</span></span>
                     </div>
                     <h3 className="text-body font-semibold text-ink-primary">{feature.title}</h3>
                     <p className="text-body-sm text-ink-secondary leading-relaxed">{feature.desc}</p>
                   </>
                 );
-                if (!animateCard) {
-                  return (
-                    <div key={idx} className={cardClass}>
-                      {inner}
-                    </div>
-                  );
-                }
                 return (
                   <m.div
                     key={idx}
                     initial={{ opacity: 0, y: 15 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-30px' }}
-                    transition={{ duration: 0.28, delay: (idx % 3) * 0.08 }}
+                    viewport={{ once: true, margin: '-65px' }}
+                    transition={{ duration: 0.3, delay: (idx % 2) * 0.06 }}
                     className={cardClass}
                   >
                     {inner}
@@ -191,7 +215,7 @@ export function LandingPage() {
         </section>
 
         {/* Honest By Design Section */}
-        <section className="border-t border-border bg-subtle/30 py-16 sm:py-20">
+        <section className="scroll-mt-24 border-t border-border bg-subtle/30 py-16 sm:py-20">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 space-y-6">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1 text-caption font-medium text-accent shadow-soft">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -210,6 +234,27 @@ export function LandingPage() {
                   <ArrowRight className="h-4 w-4 ml-1" aria-hidden="true" />
                 </Link>
               </Button>
+            </div>
+          </div>
+        </section>
+
+        <section className="scroll-mt-24 border-t border-white/[0.06] bg-black/20 py-16 sm:py-24">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="mb-10 text-center sm:mb-14">
+              <span className="mb-3 inline-flex rounded-full border border-sky-300/20 bg-sky-500/[0.08] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-sky-200">{t('landing.faq.eyebrow')}</span>
+              <h2 className="text-h2 font-bold text-ink-primary sm:text-h1">{t('landing.faq.title')}</h2>
+              <p className="mt-3 text-body text-ink-secondary">{t('landing.faq.subtitle')}</p>
+            </div>
+            <div className="space-y-3">
+              {[0, 1, 2, 3, 4, 5].map((index) => (
+                <details key={index} className="faq-card glass-panel group rounded-2xl p-5 sm:p-6">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-body font-semibold text-ink-primary">
+                    <span>{t(`landing.faq.items.${index}.question`)}</span>
+                    <span className="faq-toggle shrink-0 text-accent" aria-hidden="true">+</span>
+                  </summary>
+                  <p className="max-w-3xl pt-4 pr-8 text-body-sm leading-relaxed text-ink-secondary">{t(`landing.faq.items.${index}.answer`)}</p>
+                </details>
+              ))}
             </div>
           </div>
         </section>

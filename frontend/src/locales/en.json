@@ -17,6 +17,10 @@
     "dark": "Dark",
     "toggleAria": "Toggle color theme"
   },
+  "loader": {
+    "ariaLabel": "Preparing your evidence desk",
+    "caption": "Aligning source, evidence, and scope"
+  },
   "language": {
     "label": "Language",
     "en": "English",
@@ -71,6 +75,19 @@
     "ctaWorkspace": "Let's Get Started",
     "ctaTrust": "View Trust Report",
     "trustRow": "Quotes verified in code. Nothing is sent. Nothing stored on the server.",
+    "preview": {
+      "workspace": "Evidence desk",
+      "sample": "SAMPLE ANALYSIS · NOT LIVE DATA",
+      "sourceChecked": "Source checked",
+      "clientMessage": "Client message",
+      "sourceSpan": "SOURCE SPAN VERIFIED",
+      "extracted": "Requirement",
+      "clarify": "Clarify",
+      "questionNeeded": "Confirm whether this is required.",
+      "illustrationNotice": "Illustrative preview · Sample client brief",
+      "everyQuote": "Every quote stays traceable",
+      "verifiedAgainstSource": "Checked against original wording"
+    },
     "illustrationLabel": "Example (illustration)",
     "illustrationTitle": "Illustrative preview — not live API output",
     "illustrationInputLabel": "Client message",
@@ -93,8 +110,8 @@
       "step3Desc": "Lock scope baselines, generate client intake forms, and draft professional negotiation replies or change orders."
     },
     "features": {
-      "title": "Engineered for absolute honesty",
-      "subtitle": "Every capability built into BriefReady to eliminate scope creep and fabrication.",
+      "title": "Every step from brief to decision",
+      "subtitle": "A calm, step-by-step look at everything BriefReady can do with a client brief.",
       "item1Title": "Evidence-backed brief",
       "item1Desc": "Compiles structured project specs directly from verified source quotes.",
       "item2Title": "Vague & contradiction detector",
@@ -125,12 +142,41 @@
       "desc": "Quotes are verified in code against source characters. Nothing is fabricated, nothing leaves your browser without your explicit intent, and zero project data is stored on our servers.",
       "cta": "Explore trust & verification guarantees"
     },
+    "faq": {
+      "eyebrow": "Questions, answered",
+      "title": "Frequently asked questions",
+      "subtitle": "What to expect before your first evidence review.",
+      "items": [
+        { "question": "Does BriefReady replace a project manager?", "answer": "No. It organizes what a client has said, points out gaps, and prepares a clearer starting point for a human conversation." },
+        { "question": "What can I analyze?", "answer": "Paste a client message, upload PDF, DOCX, or TXT files, or import supported chat exports. The workspace keeps the original source available beside the analysis." },
+        { "question": "Can the brief invent requirements?", "answer": "Extracted claims are checked against exact source text. Unsupported quotes are dropped, and missing details are presented as questions instead of assumptions." },
+        { "question": "How does privacy mode work?", "answer": "Choose Off, Mask personal details before AI, or No-AI mode for deterministic checks. The workspace explains which actions require an AI model." },
+        { "question": "What happens when a client contradicts themselves?", "answer": "Contradictory statements are shown together with their source evidence so you can clarify them with the client." },
+        { "question": "Can I track scope changes over time?", "answer": "Yes. Save brief snapshots, compare versions, lock a baseline, classify new requests, and prepare itemized change orders." }
+      ]
+    },
     "footer": {
       "aiNotice": "AI Assistance Disclosure",
       "copyright": "BriefReady · Calm evidence desk for messy client briefs."
     }
   },
   "workspace": {
+    "dashboard": {
+      "eyebrow": "Client brief analysis",
+      "title": "Evidence workspace",
+      "subtitle": "Turn client messages into a clear, verifiable project scope.",
+      "ready": "Ready for source",
+      "complete": "Analysis complete",
+      "characters": "Source chars",
+      "messages": "Source msgs",
+      "evidence": "Evidence",
+      "openQuestions": "Questions",
+      "search": "Search workspace",
+      "searchTitle": "Find a workspace section",
+      "searchDescription": "Jump to an analysis tool or a result view.",
+      "searchPlaceholder": "Search tools and results…",
+      "noSearchResults": "No matching workspace sections."
+    },
     "sidebar": {
       "navigationAria": "Workspace sections",
       "toggleAria": "Toggle workspace navigation"
